@@ -400,6 +400,7 @@
   const pecasEl = document.getElementById('pecas');
   const listaEl = document.getElementById('listaPecas');
   function normEan(x){ return String(x).replace(/\D/g,'').replace(/^0+/,''); }
+  try{ JSON.parse(localStorage.getItem('hs_catalogo')||'[]').forEach(r=>{ if(r&&r[0]){ var k=normEan(r[0]); catalogo[k]={codigo:r[1]||'---',cor:r[2]||'---',tamanho:r[3]||'---'}; catalogo[String(r[0]).replace(/\D/g,'')]=catalogo[k]; } }); }catch(e){}
   let catalogoPronto = fetch(URL_CATALOGO).then(r=>r.json()).then(d=>{
     if(d && d.success && Array.isArray(d.itens)) d.itens.forEach(r=>{ if(r&&r[0]){ var k=normEan(r[0]); catalogo[k]={codigo:r[1]||'---',cor:r[2]||'---',tamanho:r[3]||'---'}; catalogo[String(r[0]).replace(/\D/g,'')]=catalogo[k]; } });
     return Object.keys(catalogo).length;
@@ -473,7 +474,7 @@
       if(ref.indexOf('filial')===-1) return;
       for(var i=0;i<sel.options.length;i++){
         if(norm(sel.options[i].value)===norm(filial)||norm(sel.options[i].text)===norm(filial)||norm(sel.options[i].text).indexOf(norm(filial))===0){
-          var mudou=sel.selectedIndex!==i; sel.selectedIndex=i; if(mudou||tentativas%4===0) sel.dispatchEvent(new Event('change',{bubbles:true}));
+          var mudou=sel.selectedIndex!==i; sel.selectedIndex=i; if(mudou) sel.dispatchEvent(new Event('change',{bubbles:true}));
           sel.style.pointerEvents='none';sel.style.opacity='0.85';sel.setAttribute('tabindex','-1');
           break;
         }
