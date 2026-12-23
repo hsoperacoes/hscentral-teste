@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HS Central — App</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#0f172a">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -329,7 +329,7 @@ verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
 fetch('https://script.google.com/macros/s/AKfycbx1HDzA2b478DAhi5ONS6TstKieKf4lvFM9wzib9McUrdP7Z4Xwhb6SrUt5KW1YcR3x/exec?api=catalogoEAN').then(r=>r.json()).then(d=>{ if(d&&d.itens) localStorage.setItem('hs_catalogo_qtd', d.itens.length); }).catch(()=>{});
 
-document.getElementById('versaoApp').textContent='Versão 23/12 13:56';
+document.getElementById('versaoApp').textContent='Versão 23/12 14:01';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (perfil && appInstalado()) mostrarHome();
 </script>

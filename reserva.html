@@ -446,7 +446,7 @@
   document.getElementById('btnBipar').onclick = async ()=>{
     if(linhas().length>=3){ alert('A reserva é de até 3 peças.'); return; }
     var ov=document.getElementById('leitorReserva'); document.body.appendChild(ov); ov.style.display='block'; ov.style.zIndex='99999';
-    try{ var qtd=await catalogoPronto; if(!qtd) alert('Catálogo de peças não carregou. Confira a internet e tente de novo.'); await iniciar(); }catch(e){ alert('Não consegui abrir a câmera: '+e); }
+    try{ await iniciar(); }catch(e){ alert('Não consegui abrir a câmera: '+e+' — confira se permitiu a câmera para este site.'); }
   };
   document.getElementById('btnConfirmarPeca').onclick = async ()=>{
     if(!pecaAtual) return;
