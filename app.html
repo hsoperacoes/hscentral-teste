@@ -31,6 +31,12 @@ button.sec{background:#334155}
 .badge{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}
 .hidden{display:none}
 .erro{color:#f87171;font-size:14px;margin-top:10px}
+.notif{cursor:pointer}
+.notif.nao-lida{border-left-color:#f59e0b;background:#172554}
+.notif .ponto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:6px}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.8);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal .folha{background:#1e293b;border:1px solid #334155;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;max-height:85vh;overflow:auto}
+.modal pre{white-space:pre-wrap;font-family:inherit;background:#0f172a;border-radius:12px;padding:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -53,10 +59,8 @@ button.sec{background:#334155}
 
   <section id="home" class="hidden">
     <div class="card">
-      <strong>Notificações <span class="badge" id="qtdNotif">3</span></strong>
-      <div class="notif"><b>Reserva vencendo</b><br>3 peças reservadas vencem em 2 horas.<br><small>Hoje, 09:12</small></div>
-      <div class="notif"><b>Folga agendada</b><br>Folga de amanhã registrada para a equipe.<br><small>Hoje, 08:40</small></div>
-      <div class="notif"><b>Falta registrada</b><br>Nova falta lançada na sua filial.<br><small>Ontem, 17:05</small></div>
+      <strong>Notificações <span class="badge hidden" id="qtdNotif">0</span></strong>
+      <div id="listaNotif"><p style="color:#94a3b8;font-size:14px">Carregando notificações...</p></div>
       <button class="sec" id="btnNotif">Ativar notificações neste celular</button>
       <button class="sec" id="btnTeste">Enviar notificação de teste</button>
       <p id="statusNotif" style="color:#94a3b8;font-size:13px"></p>
@@ -67,6 +71,12 @@ button.sec{background:#334155}
   </section>
 </div>
 
+<div id="modalNotif" class="modal hidden"><div class="folha">
+  <strong id="modalTitulo"></strong>
+  <p><small id="modalQuando" style="color:#94a3b8"></small></p>
+  <pre id="modalDetalhe"></pre>
+  <button id="btnFecharModal">Fechar</button>
+</div></div>
 <script>
 const MODULOS_GERENTE = [
   ['fa-calendar-days','Folgas','folgas.html'],
@@ -90,6 +100,7 @@ function mostrarHome() {
   document.getElementById('home').classList.remove('hidden');
   document.getElementById('sub').textContent = (localStorage.getItem('hs_nome') || (perfil === 'gerente' ? 'Gerente' : 'Vendedor')) + ' — filial ' + (localStorage.getItem('hs_filial') || '');
   const mods = perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR;
+  carregarNotificacoes();
   document.getElementById('modulos').innerHTML = mods.map(m =>
     '<a class="tile" href="' + m[2] + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
 }
@@ -178,6 +189,44 @@ document.getElementById('btnTeste').onclick = async () => {
   });
   st.textContent = 'Notificação de teste enviada — olha a barra de notificações do celular.';
 };
+
+
+let notificacoes = [];
+async function carregarNotificacoes() {
+  const lista = document.getElementById('listaNotif');
+  try {
+    const r = await fetch(API_LOGIN, { method: 'POST', body: JSON.stringify({ action: 'listarNotificacoes', token: localStorage.getItem('hs_token') }) });
+    const dados = await r.json();
+    if (!dados.ok) { lista.innerHTML = '<p style="color:#94a3b8">Entre de novo para ver as notificações.</p>'; return; }
+    notificacoes = dados.notificacoes || [];
+    const naoLidas = notificacoes.filter(n => !n.lida).length;
+    const badge = document.getElementById('qtdNotif');
+    badge.textContent = naoLidas;
+    badge.classList.toggle('hidden', naoLidas === 0);
+    if (navigator.setAppBadge) { naoLidas ? navigator.setAppBadge(naoLidas) : navigator.clearAppBadge(); }
+    lista.innerHTML = notificacoes.length ? notificacoes.map((n,i) =>
+      '<div class="notif' + (n.lida ? '' : ' nao-lida') + '" onclick="abrirNotificacao(' + i + ')">' +
+      (n.lida ? '' : '<span class="ponto"></span>') + '<b>' + n.titulo + '</b><br>' + n.resumo +
+      '<br><small>' + new Date(n.criado_em).toLocaleString('pt-BR') + ' — toque para ver os detalhes</small></div>').join('')
+      : '<p style="color:#94a3b8;font-size:14px">Nenhuma notificação por aqui.</p>';
+  } catch (e) {
+    lista.innerHTML = '<p style="color:#94a3b8">Não consegui carregar as notificações agora.</p>';
+  }
+}
+async function abrirNotificacao(i) {
+  const n = notificacoes[i]; if (!n) return;
+  document.getElementById('modalTitulo').textContent = n.titulo;
+  document.getElementById('modalQuando').textContent = new Date(n.criado_em).toLocaleString('pt-BR');
+  document.getElementById('modalDetalhe').textContent = n.detalhe || n.resumo;
+  document.getElementById('modalNotif').classList.remove('hidden');
+  if (!n.lida) {
+    n.lida = true;
+    try { await fetch(API_LOGIN, { method: 'POST', body: JSON.stringify({ action: 'marcarLida', token: localStorage.getItem('hs_token'), id: n.id }) }); } catch (e) {}
+    carregarNotificacoes();
+  }
+}
+document.getElementById('btnFecharModal').onclick = () => document.getElementById('modalNotif').classList.add('hidden');
+document.getElementById('modalNotif').onclick = (e) => { if (e.target.id === 'modalNotif') e.target.classList.add('hidden'); };
 
 if (perfil) mostrarHome();
 </script>
