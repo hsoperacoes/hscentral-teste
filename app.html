@@ -152,6 +152,8 @@ function carregarDadosIniciais(){ var l=document.getElementById('hsLoading'); if
 let dadosCarregados=false;
 let muralVerificado=false;
 function mostrarHome() {
+  if (!appInstalado()) { verificarInstalacao(); return; }
+  document.getElementById('login').classList.add('hidden');
   if(!dadosCarregados){dadosCarregados=true;var ult=+localStorage.getItem('hs_dados_em')||0;if(Date.now()-ult>43200000)carregarDadosIniciais();}
   if(!muralVerificado){muralVerificado=true;verificarMural().then(tem=>{if(!tem)mostrarHome();});return;}
   if (Notification.permission !== 'granted') {
@@ -208,7 +210,7 @@ document.getElementById('btnSair').onclick = async () => {
 };
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(() => {});
+  navigator.serviceWorker.register('firebase-messaging-sw.js',{updateViaCache:'none'}).catch(() => {});
 }
 
 const FIREBASE_CONFIG = {
@@ -249,7 +251,7 @@ document.getElementById('btnNotif').onclick = async () => {
   st.textContent = 'Registrando este celular...';
   try {
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js',{updateViaCache:'none'});
     const messaging = firebase.messaging();
     const fcmToken = await messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
     if (!fcmToken) { st.textContent = 'Não consegui registrar este celular. Tenta de novo.'; return; }
@@ -334,9 +336,9 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 23/12 16:59';
+document.getElementById('versaoApp').textContent='Versão 23/12 17:02';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
-if (perfil) mostrarHome();
+if (appInstalado() && perfil) mostrarHome();
 </script>
 </body>
 </html>
