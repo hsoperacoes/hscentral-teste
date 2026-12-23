@@ -186,6 +186,8 @@
           <option value="JOTA">JOTA</option>
           <option value="MODA">MODA</option>
           <option value="PONTO">PONTO</option>
+          <option value="DIVINA">DIVINA</option>
+          <option value="ITAUNA">ITAUNA</option>
         </select>
       </div>
 
@@ -348,6 +350,7 @@
       okMsg.style.display="none";
       errMsg.style.display="none";
 
+      if(!document.getElementById("pecas").value.trim()){ alert("Bipe ou digite pelo menos uma peça antes de enviar a reserva."); return; }
       btnEnviar.disabled = true;
       btnEnviar.textContent = "Enviando...";
 

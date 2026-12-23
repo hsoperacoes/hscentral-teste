@@ -36,4 +36,4 @@ document.getElementById('btnEnviar').onclick=async()=>{
  if(d.ok){document.getElementById('titulo').value='';document.getElementById('mensagem').value='';}
  }catch(e){st.textContent='Erro: '+e.message;}
 };
-</script></body></html>
+</script><script>if(localStorage.getItem('hs_perfil')!=='master'){document.body.innerHTML='<div style="padding:40px 20px;text-align:center;font-family:sans-serif"><h2>Acesso restrito</h2><p>Somente o usuário master publica no Mural.</p><a href="app.html">Voltar ao app</a></div>';}</script></body></html>

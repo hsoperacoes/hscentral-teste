@@ -247,7 +247,7 @@
           throw new Error('Servidor respondeu OK, mas não veio nenhum funcionário.');
         }
 
-        status.textContent = 'Funcionários carregados com sucesso.';
+        status.textContent = (document.getElementById('filial-falta') && document.getElementById('filial-falta').value) ? 'Funcionários carregados com sucesso.' : 'Selecione a filial para ver os funcionários.';
         status.classList.remove('erro');
         funcSel.disabled = false;
 
