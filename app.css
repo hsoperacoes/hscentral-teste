@@ -10,7 +10,7 @@
   --hs-blue: #2563eb;
   --hs-blue-light: #60a5fa;
   --hs-text: #e2e8f0;
-  --hs-muted: #94a3b8;
+  --hs-muted: #cbd5e1;
 }
 
 body {
@@ -177,3 +177,7 @@ video, canvas {
 
 /* Um só botão de voltar: o da barra superior */
 .back-button{display:none !important}
+
+/* Contraste: nada de tom sobre tom */
+label,.question-title,.subtitle,.sub,.hint,small{color:#cbd5e1 !important}
+input,select,textarea{color:#f1f5f9 !important}

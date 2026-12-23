@@ -333,7 +333,7 @@ Promise.race([Promise.all([
   fetch('https://docs.google.com/spreadsheets/d/1PqDe40nKZbslvzJhJSRAP4naHeIp1uiu1xPk1nvssb4/gviz/tq?gid=1390331275').then(r=>r.text()).catch(()=>{})
 ]), new Promise(r=>setTimeout(r,8000))]).then(()=>{ var l=document.getElementById('hsLoading'); if(l) l.style.display='none'; });
 
-document.getElementById('versaoApp').textContent='Versão 23/12 15:19';
+document.getElementById('versaoApp').textContent='Versão 23/12 15:25';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (perfil && appInstalado()) mostrarHome();
 </script>
