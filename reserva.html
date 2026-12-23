@@ -152,6 +152,7 @@
   </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body>
 <div class="hs-app-topbar"><img src="logo.png" alt="HS"><span class="hs-app-nome">HS Central</span><a class="hs-app-voltar" href="app.html">&larr; Voltar ao app</a></div>
@@ -219,8 +220,18 @@
       </div>
 
       <div class="field">
-        <label for="pecas">Inclua as peças (uma por linha) *</label>
-        <textarea id="pecas" name="pecas" required></textarea>
+        <label>Peças da reserva (até 3) *</label>
+        <button type="button" class="primary" id="btnBipar" style="width:100%;padding:16px;font-size:17px">📷 Bipar peça</button>
+        <div id="listaPecas" style="margin-top:10px"></div>
+        <textarea id="pecas" name="pecas" required readonly placeholder="As peças bipadas aparecem aqui" style="margin-top:10px"></textarea>
+        <div id="leitorReserva" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,.96);z-index:1000;padding:16px;overflow:auto">
+          <strong style="color:#fff;font-size:18px">Aponte para o código de barras da peça</strong>
+          <div id="cameraReserva" style="margin-top:12px;border-radius:16px;overflow:hidden"></div>
+          <div id="pecaLida" style="display:none;background:#1e293b;color:#fff;border-radius:16px;padding:16px;margin-top:14px"></div>
+          <button type="button" id="btnConfirmarPeca" style="display:none;width:100%;padding:16px;margin-top:12px;background:#16a34a;color:#fff;border:0;border-radius:12px;font-size:17px">Confirmar peça</button>
+          <button type="button" id="btnOutraPeca" style="display:none;width:100%;padding:14px;margin-top:10px;background:#2563eb;color:#fff;border:0;border-radius:12px">Bipar outra peça</button>
+          <button type="button" id="btnFecharLeitor" style="width:100%;padding:14px;margin-top:10px;background:#334155;color:#fff;border:0;border-radius:12px">Fechar e voltar para a reserva</button>
+        </div>
       </div>
 
       <div class="actions">
@@ -379,5 +390,62 @@
     carregarFuncionarios();
   </script>
 
+
+<script>
+(function(){
+  const URL_CATALOGO = "https://script.google.com/macros/s/AKfycbx1HDzA2b478DAhi5ONS6TstKieKf4lvFM9wzib9McUrdP7Z4Xwhb6SrUt5KW1YcR3x/exec?api=catalogoEAN";
+  let catalogo = {}, scanner = null, lendo = false, pecaAtual = null;
+  const pecasEl = document.getElementById('pecas');
+  const listaEl = document.getElementById('listaPecas');
+  fetch(URL_CATALOGO).then(r=>r.json()).then(d=>{
+    if(d && d.success && Array.isArray(d.itens)) d.itens.forEach(r=>{ if(r&&r[0]) catalogo[String(r[0])]={codigo:r[1]||'---',cor:r[2]||'---',tamanho:r[3]||'---'}; });
+  }).catch(()=>{});
+  function linhas(){ return pecasEl.value.split('\n').map(x=>x.trim()).filter(Boolean); }
+  function atualizar(){
+    const ls = linhas();
+    document.getElementById('previewContagem').value = ls.length;
+    listaEl.innerHTML = ls.map((l,i)=>'<div style="display:flex;justify-content:space-between;gap:10px;background:#1e293b;border-radius:12px;padding:12px;margin-bottom:8px"><span>'+l+'</span><button type="button" data-remover="'+i+'" style="background:#7f1d1d;color:#fff;border:0;border-radius:8px;padding:4px 10px">Remover</button></div>').join('');
+    listaEl.querySelectorAll('[data-remover]').forEach(b=>b.onclick=()=>{ const ls2=linhas(); ls2.splice(+b.dataset.remover,1); pecasEl.value=ls2.join('\n'); atualizar(); });
+  }
+  pecasEl.addEventListener('input', atualizar);
+  async function parar(){ if(scanner){ try{ await scanner.stop(); }catch(e){} scanner=null; } lendo=false; }
+  async function iniciar(){
+    document.getElementById('pecaLida').style.display='none';
+    document.getElementById('btnConfirmarPeca').style.display='none';
+    document.getElementById('btnOutraPeca').style.display='none';
+    pecaAtual=null;
+    scanner = new Html5Qrcode('cameraReserva', { formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13], useBarCodeDetectorIfSupported:true });
+    await scanner.start({facingMode:{ideal:'environment'}}, {fps:20, qrbox:{width:300,height:140}}, async (texto)=>{
+      if(lendo) return; lendo=true;
+      const ean = String(texto).replace(/\D/g,'');
+      await parar();
+      const info = catalogo[ean];
+      pecaAtual = info ? (info.codigo+' - '+info.cor+' - Tam '+info.tamanho+' (EAN '+ean+')') : ('EAN '+ean+' (peça não encontrada no catálogo)');
+      const box=document.getElementById('pecaLida');
+      box.innerHTML = '<strong style="font-size:18px">'+pecaAtual+'</strong><br><span style="color:#94a3b8">Confira se é essa a peça.</span>';
+      box.style.display='block';
+      document.getElementById('btnConfirmarPeca').style.display='block';
+      document.getElementById('btnOutraPeca').style.display='block';
+      if(navigator.vibrate) navigator.vibrate(120);
+    }, ()=>{});
+  }
+  document.getElementById('btnBipar').onclick = async ()=>{
+    if(linhas().length>=3){ alert('A reserva é de até 3 peças.'); return; }
+    document.getElementById('leitorReserva').style.display='block';
+    try{ await iniciar(); }catch(e){ alert('Não consegui abrir a câmera: '+e); }
+  };
+  document.getElementById('btnConfirmarPeca').onclick = async ()=>{
+    if(!pecaAtual) return;
+    const ls=linhas();
+    if(ls.length>=3){ alert('A reserva é de até 3 peças.'); return; }
+    ls.push(pecaAtual); pecasEl.value=ls.join('\n'); atualizar();
+    if(ls.length>=3){ document.getElementById('leitorReserva').style.display='none'; return; }
+    await iniciar();
+  };
+  document.getElementById('btnOutraPeca').onclick = ()=>iniciar();
+  document.getElementById('btnFecharLeitor').onclick = async ()=>{ await parar(); document.getElementById('leitorReserva').style.display='none'; };
+  atualizar();
+})();
+</script>
 </body>
 </html>
