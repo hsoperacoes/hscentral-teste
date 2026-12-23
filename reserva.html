@@ -424,7 +424,7 @@
       if(lendo) return; lendo=true;
       const ean = String(texto).replace(/\D/g,'');
       await parar();
-      await catalogoPronto;
+      if(!catalogo[ean] && !catalogo[normEan(ean)]) await catalogoPronto;
       const info = catalogo[ean] || catalogo[normEan(ean)];
       pecaAtual = info ? (info.codigo+' - '+info.cor+' - Tam '+info.tamanho+' (EAN '+ean+')') : ('EAN '+ean+' (peça não encontrada no catálogo)');
       const box=document.getElementById('pecaLida');

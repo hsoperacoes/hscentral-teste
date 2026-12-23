@@ -145,10 +145,21 @@ document.getElementById('btnMuralOk').onclick=async()=>{
   else{document.getElementById('muralGate').classList.add('hidden');mostrarHome();}
 };
 
-function carregarDadosIniciais(){ var l=document.getElementById('hsLoading'); if(l) l.style.display='flex'; Promise.race([Promise.all([
-  fetch('https://script.google.com/macros/s/AKfycbx1HDzA2b478DAhi5ONS6TstKieKf4lvFM9wzib9McUrdP7Z4Xwhb6SrUt5KW1YcR3x/exec?api=catalogoEAN').then(r=>r.json()).then(d=>{ if(d&&d.itens){try{localStorage.setItem('hs_catalogo',JSON.stringify(d.itens));}catch(e){} localStorage.setItem('hs_catalogo_qtd', d.itens.length);} }).catch(()=>{}),
-  fetch('https://docs.google.com/spreadsheets/d/1PqDe40nKZbslvzJhJSRAP4naHeIp1uiu1xPk1nvssb4/gviz/tq?gid=1390331275').then(r=>r.text()).catch(()=>{})
-]), new Promise(r=>setTimeout(r,8000))]).then(()=>{ localStorage.setItem('hs_dados_em',Date.now()); var l=document.getElementById('hsLoading'); if(l) l.style.display='none'; }); }
+function carregarDadosIniciais(){
+  // Sincronização oculta ao entrar (mesmo conceito da Conferência): baixa o catálogo
+  // e salva no aparelho (IndexedDB da conferência + localStorage da reserva), sem tela de loading.
+  fetch('https://script.google.com/macros/s/AKfycbx1HDzA2b478DAhi5ONS6TstKieKf4lvFM9wzib9McUrdP7Z4Xwhb6SrUt5KW1YcR3x/exec?api=catalogoEAN&t='+Date.now()).then(r=>r.json()).then(d=>{
+    if(!d||!Array.isArray(d.itens)) return;
+    try{localStorage.setItem('hs_catalogo',JSON.stringify(d.itens));}catch(e){}
+    localStorage.setItem('hs_catalogo_qtd',d.itens.length);
+    localStorage.setItem('hs_dados_em',Date.now());
+    const mapa={}; d.itens.forEach(r=>{ if(r&&r[0]) mapa[String(r[0])]={codigo:r[1]||'---',cor:r[2]||'---',tamanho:r[3]||'---'}; });
+    const req=indexedDB.open('HS_CONFERENCIA_NF_V5',1);
+    req.onupgradeneeded=()=>{const db=req.result; if(!db.objectStoreNames.contains('catalogo')) db.createObjectStore('catalogo',{keyPath:'id'}); if(!db.objectStoreNames.contains('eventos')){const st=db.createObjectStore('eventos',{keyPath:'idEvento'}); st.createIndex('chave','chave',{unique:false});}};
+    req.onsuccess=()=>{ try{ req.result.transaction('catalogo','readwrite').objectStore('catalogo').put({id:'global',versao:d.versaoCatalogo||'',mapa:mapa,atualizadoEm:Date.now()}); }catch(e){} };
+  }).catch(()=>{});
+  fetch('https://docs.google.com/spreadsheets/d/1PqDe40nKZbslvzJhJSRAP4naHeIp1uiu1xPk1nvssb4/gviz/tq?gid=1390331275').then(r=>r.text()).catch(()=>{});
+}
 let dadosCarregados=false;
 let muralVerificado=false;
 function mostrarHome() {
@@ -360,7 +371,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 23/12 17:25';
+document.getElementById('versaoApp').textContent='Versão 23/12 17:29';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (appInstalado() && perfil) mostrarHome();
 </script>
