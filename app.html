@@ -148,11 +148,11 @@ document.getElementById('btnMuralOk').onclick=async()=>{
 function carregarDadosIniciais(){ var l=document.getElementById('hsLoading'); if(l) l.style.display='flex'; Promise.race([Promise.all([
   fetch('https://script.google.com/macros/s/AKfycbx1HDzA2b478DAhi5ONS6TstKieKf4lvFM9wzib9McUrdP7Z4Xwhb6SrUt5KW1YcR3x/exec?api=catalogoEAN').then(r=>r.json()).then(d=>{ if(d&&d.itens) localStorage.setItem('hs_catalogo_qtd', d.itens.length); }).catch(()=>{}),
   fetch('https://docs.google.com/spreadsheets/d/1PqDe40nKZbslvzJhJSRAP4naHeIp1uiu1xPk1nvssb4/gviz/tq?gid=1390331275').then(r=>r.text()).catch(()=>{})
-]), new Promise(r=>setTimeout(r,8000))]).then(()=>{ var l=document.getElementById('hsLoading'); if(l) l.style.display='none'; }); }
+]), new Promise(r=>setTimeout(r,8000))]).then(()=>{ localStorage.setItem('hs_dados_em',Date.now()); var l=document.getElementById('hsLoading'); if(l) l.style.display='none'; }); }
 let dadosCarregados=false;
 let muralVerificado=false;
 function mostrarHome() {
-  if(!dadosCarregados){dadosCarregados=true;carregarDadosIniciais();}
+  if(!dadosCarregados){dadosCarregados=true;var ult=+localStorage.getItem('hs_dados_em')||0;if(Date.now()-ult>43200000)carregarDadosIniciais();}
   if(!muralVerificado){muralVerificado=true;verificarMural().then(tem=>{if(!tem)mostrarHome();});return;}
   if (Notification.permission !== 'granted') {
     document.getElementById('ativarNotif').classList.remove('hidden');
@@ -318,7 +318,7 @@ function appInstalado() {
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
 function verificarInstalacao() {
-  if (appInstalado()) return;
+  if (appInstalado() || (sessionStorage.getItem('hs_voltar') && localStorage.getItem('hs_perfil'))) return;
   document.getElementById('instalar').classList.remove('hidden');
   document.getElementById('login').classList.add('hidden');
   document.getElementById('home').classList.add('hidden');
@@ -334,9 +334,9 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 23/12 15:39';
+document.getElementById('versaoApp').textContent='Versão 23/12 15:46';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
-if (perfil && appInstalado()) mostrarHome();
+if (perfil && (appInstalado() || sessionStorage.getItem('hs_voltar'))) mostrarHome();
 </script>
 </body>
 </html>
