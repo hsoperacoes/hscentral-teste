@@ -46,6 +46,13 @@ button.sec{background:#334155}
     <div><h1>HS Central</h1><p id="sub">Protótipo do aplicativo — versão de teste</p></div>
   </div>
 
+  <section id="instalar" class="card hidden">
+    <strong>Instale o aplicativo para continuar</strong>
+    <p style="color:#94a3b8">Para receber as notificações da sua filial e ver o contador de não lidas no ícone, o HS Central precisa estar instalado neste celular.</p>
+    <button id="btnInstalar">Instalar aplicativo</button>
+    <p id="instrucaoInstalar" style="color:#94a3b8;font-size:14px"></p>
+  </section>
+
   <section id="login" class="card">
     <strong>Entrar</strong>
     <label for="usuario">Usuário</label>
@@ -228,7 +235,30 @@ async function abrirNotificacao(i) {
 document.getElementById('btnFecharModal').onclick = () => document.getElementById('modalNotif').classList.add('hidden');
 document.getElementById('modalNotif').onclick = (e) => { if (e.target.id === 'modalNotif') e.target.classList.add('hidden'); };
 
-if (perfil) mostrarHome();
+
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptInstalar = e; });
+function appInstalado() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function verificarInstalacao() {
+  if (appInstalado()) return;
+  document.getElementById('instalar').classList.remove('hidden');
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('home').classList.add('hidden');
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  document.getElementById('instrucaoInstalar').textContent = ios
+    ? 'No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início". Abra o HS Central pelo ícone criado.'
+    : 'Se o botão não abrir a instalação, toque no menu do navegador (⋮) e escolha "Instalar aplicativo" ou "Adicionar à tela inicial".';
+}
+document.getElementById('btnInstalar').onclick = async () => {
+  if (promptInstalar) { promptInstalar.prompt(); await promptInstalar.userChoice; }
+  else document.getElementById('instrucaoInstalar').scrollIntoView();
+};
+window.addEventListener('appinstalled', () => location.reload());
+verificarInstalacao();
+
+if (perfil && appInstalado()) mostrarHome();
 </script>
 </body>
 </html>
