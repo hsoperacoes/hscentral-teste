@@ -1031,5 +1031,20 @@ window.__HS_DISABLE_DYNAMSOFT__ = true;
       }
     };
   </script>
+
+<script>
+// Entrada automática no recebimento pela filial do login do aplicativo
+(function(){
+  var filial=(localStorage.getItem('hs_filial')||'').toUpperCase();
+  var codigos={ARTUR:'293',FLORIANO:'488',JOTA:'287',PONTO:'288',MODA:'761',DIVINA:'1849',ITAUNA:'1848'};
+  var codigo=codigos[filial]; if(!codigo) return;
+  var tentativas=0;
+  var iv=setInterval(function(){
+    var c=document.getElementById('codigo-nf'), b=document.getElementById('btn-entrar-nf');
+    if(c&&b){clearInterval(iv);c.value=codigo;b.click();}
+    if(++tentativas>20)clearInterval(iv);
+  },300);
+})();
+</script>
 </body>
 </html>
