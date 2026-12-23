@@ -72,7 +72,13 @@ button.sec{background:#334155}
     <p style="color:#94a3b8;font-size:13px">Login conferido no back-end de teste. Usuários de teste: <b>gerente</b> ou <b>vendedor</b>, senha <b>1234</b>.</p>
   </section>
 
-  <section id="home" class="hidden">
+  
+<section id="muralGate" class="hidden">
+  <h1>📌 Mural</h1>
+  <div id="muralMsg"></div>
+  <button id="btnMuralOk" class="primary">OK, entendi</button>
+</section>
+<section id="home" class="hidden">
     <div class="card">
       <strong>Notificações <span class="badge hidden" id="qtdNotif">0</span></strong>
       <div id="listaNotif"><p style="color:#94a3b8;font-size:14px">Carregando notificações...</p></div>
@@ -101,7 +107,8 @@ const MODULOS_GERENTE = [
   ['fa-arrow-right-arrow-left','Transferência','transferencia.html'],
   ['fa-bag-shopping','Contagem de Sacola','sacola.html'],
   ['fa-triangle-exclamation','Divergência de NFs','divergencia.html'],
-  ['fa-comment-dots','Sugestões','sugestoes.html']
+  ['fa-comment-dots','Sugestões','sugestoes.html'],
+  ['fa-thumbtack','Mural','mural.html']
 ];
 const MODULOS_VENDEDOR = [
   ['fa-shirt','Reserva de Peças','reserva.html'],
@@ -111,7 +118,33 @@ const MODULOS_VENDEDOR = [
 
 let perfil = localStorage.getItem('hs_perfil') || '';
 
+
+let muralPendentes=[];
+async function verificarMural(){
+  try{
+    const r=await fetch(API_LOGIN,{method:'POST',body:JSON.stringify({action:'listarMural',token:localStorage.getItem('hs_token')})});
+    const d=await r.json();
+    muralPendentes=(d&&d.ok)?d.mensagens:[];
+  }catch(e){muralPendentes=[];}
+  if(muralPendentes.length){mostrarMuralAtual();return true;}
+  return false;
+}
+function mostrarMuralAtual(){
+  const m=muralPendentes[0]; if(!m) return;
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('muralGate').classList.remove('hidden');
+  document.getElementById('muralMsg').innerHTML='<h2>'+m.titulo+'</h2><p style="white-space:pre-wrap">'+m.mensagem+'</p><small>'+(m.criado_por||'')+' '+(m.criado_em||'')+'</small>';
+}
+document.getElementById('btnMuralOk').onclick=async()=>{
+  const m=muralPendentes.shift();
+  try{await fetch(API_LOGIN,{method:'POST',body:JSON.stringify({action:'confirmarMural',token:localStorage.getItem('hs_token'),id:m.id})});}catch(e){}
+  if(muralPendentes.length){mostrarMuralAtual();}
+  else{document.getElementById('muralGate').classList.add('hidden');mostrarHome();}
+};
+
+let muralVerificado=false;
 function mostrarHome() {
+  if(!muralVerificado){muralVerificado=true;verificarMural().then(tem=>{if(!tem)mostrarHome();});return;}
   if (Notification.permission !== 'granted' || localStorage.getItem('hs_push') !== 'ok') {
     document.getElementById('ativarNotif').classList.remove('hidden');
     document.getElementById('home').classList.add('hidden');
