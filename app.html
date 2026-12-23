@@ -100,20 +100,20 @@ button.sec{background:#334155}
 </div></div>
 <script>
 const MODULOS_GERENTE = [
-  ['fa-calendar-days','Folgas','folgas.html'],
-  ['fa-user-xmark','Falta','falta.html'],
-  ['fa-shirt','Reserva de Peças','reserva.html'],
-  ['fa-file-invoice','Conferência de NF','conf.html'],
-  ['fa-boxes-stacked','Recebimento de NF','nf.html'],
-  ['fa-arrow-right-arrow-left','Transferência','transferencia.html'],
-  ['fa-bag-shopping','Contagem de Sacola','sacola.html'],
-  ['fa-comment-dots','Sugestões','sugestoes.html']
+  ['fa-calendar-days','Folgas','folgas.html?v=1551'],
+  ['fa-user-xmark','Falta','falta.html?v=1551'],
+  ['fa-shirt','Reserva de Peças','reserva.html?v=1551'],
+  ['fa-file-invoice','Conferência de NF','conf.html?v=1551'],
+  ['fa-boxes-stacked','Recebimento de NF','nf.html?v=1551'],
+  ['fa-arrow-right-arrow-left','Transferência','transferencia.html?v=1551'],
+  ['fa-bag-shopping','Contagem de Sacola','sacola.html?v=1551'],
+  ['fa-comment-dots','Sugestões','sugestoes.html?v=1551']
 ];
-const MODULOS_MASTER = MODULOS_GERENTE.concat([['fa-thumbtack','Mural','mural.html']]);
+const MODULOS_MASTER = MODULOS_GERENTE.concat([['fa-thumbtack','Mural','mural.html?v=1551']]);
 const MODULOS_VENDEDOR = [
-  ['fa-shirt','Reserva de Peças','reserva.html'],
-  ['fa-barcode','Gerador de Códigos','gerador.html'],
-  ['fa-comment-dots','Sugestões','sugestoes.html']
+  ['fa-shirt','Reserva de Peças','reserva.html?v=1551'],
+  ['fa-barcode','Gerador de Códigos','gerador.html?v=1551'],
+  ['fa-comment-dots','Sugestões','sugestoes.html?v=1551']
 ];
 
 let perfil = localStorage.getItem('hs_perfil') || '';
@@ -334,7 +334,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 23/12 15:46';
+document.getElementById('versaoApp').textContent='Versão 23/12 15:51';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (perfil && (appInstalado() || sessionStorage.getItem('hs_voltar'))) mostrarHome();
 </script>
