@@ -45,7 +45,7 @@ button.sec{background:#334155}
 <div class="wrap">
   <div class="top">
     <img src="logo.png" alt="HS">
-    <div><h1>HS Central</h1><p id="sub">Protótipo do aplicativo — versão de teste</p></div>
+    <div><h1>HS Central</h1><p id="sub">Protótipo do aplicativo — versão de teste</p><p id="versaoApp" style="color:#64748b;font-size:12px"></p></div>
   </div>
 
   <section id="instalar" class="card hidden">
@@ -334,7 +334,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 23/12 16:30';
+document.getElementById('versaoApp').textContent='Versão 23/12 16:37';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (perfil) mostrarHome();
 </script>
