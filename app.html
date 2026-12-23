@@ -183,6 +183,7 @@ function atualizarBotaoNotif() {
   b.style.display='none';
 }
 atualizarBotaoNotif();
+document.addEventListener('click', function primeAudio(){ try{ const a=new Audio('som-notificacao.wav'); a.volume=0; a.play().then(()=>{a.pause();}).catch(()=>{}); }catch(e){} document.removeEventListener('click', primeAudio); });
 // Notificação com o aplicativo aberto na tela
 try {
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
@@ -190,7 +191,7 @@ try {
     const n = payload.notification || {};
     const reg = await navigator.serviceWorker.getRegistration('firebase-messaging-sw.js') || await navigator.serviceWorker.ready;
     reg.showNotification(n.title || 'HS Central', { body: n.body || '', icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200,100,200], silent: false });
-    try { new Audio('som-notificacao.wav').play(); } catch(e) {}
+    try { const a=new Audio('som-notificacao.wav'); a.volume=1; a.play().catch(()=>{}); } catch(e) {}
     if (navigator.vibrate) navigator.vibrate([200,100,200]);
     if (typeof carregarNotificacoes === 'function') carregarNotificacoes();
   });
