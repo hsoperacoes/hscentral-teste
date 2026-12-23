@@ -415,8 +415,8 @@
     document.getElementById('btnConfirmarPeca').style.display='none';
     document.getElementById('btnOutraPeca').style.display='none';
     pecaAtual=null;
-    scanner = new Html5Qrcode('cameraReserva', { formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13], useBarCodeDetectorIfSupported:true });
-    await scanner.start({facingMode:{ideal:'environment'}}, {fps:20, qrbox:{width:300,height:140}}, async (texto)=>{
+    scanner = new Html5Qrcode('cameraReserva');
+    await scanner.start({facingMode:'environment'}, {fps:10, qrbox:{width:300,height:180}, experimentalFeatures:{useBarCodeDetectorIfSupported:true}, rememberLastUsedCamera:true}, async (texto)=>{
       if(lendo) return; lendo=true;
       const ean = String(texto).replace(/\D/g,'');
       await parar();
@@ -438,7 +438,7 @@
   };
   document.getElementById('btnBipar').onclick = async ()=>{
     if(linhas().length>=3){ alert('A reserva é de até 3 peças.'); return; }
-    document.getElementById('leitorReserva').style.display='block';
+    var ov=document.getElementById('leitorReserva'); document.body.appendChild(ov); ov.style.display='block'; ov.style.zIndex='99999';
     try{ await iniciar(); }catch(e){ alert('Não consegui abrir a câmera: '+e); }
   };
   document.getElementById('btnConfirmarPeca').onclick = async ()=>{
