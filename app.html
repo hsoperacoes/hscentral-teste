@@ -183,7 +183,7 @@ function atualizarBotaoNotif() {
 atualizarBotaoNotif();
 document.getElementById('btnAtivarNotif').onclick = () => document.getElementById('btnNotif').click();
 document.getElementById('btnNotif').onclick = async () => {
-  const st = document.getElementById('statusNotif');
+  const st = { set textContent(v){ document.getElementById('statusNotif').textContent=v; document.getElementById('msgNotifGate').textContent=v; } };
   if (!('Notification' in window) || !('serviceWorker' in navigator)) { st.textContent = 'Este navegador não suporta notificações. No iPhone, instale o app na tela inicial primeiro.'; return; }
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') { st.textContent = 'Permissão negada. Ative as notificações nas configurações do navegador/celular.'; return; }
@@ -196,9 +196,18 @@ document.getElementById('btnNotif').onclick = async () => {
     if (!fcmToken) { st.textContent = 'Não consegui registrar este celular. Tenta de novo.'; return; }
     const r = await fetch(API_LOGIN, { method: 'POST', body: JSON.stringify({ action: 'registrarDispositivo', token: localStorage.getItem('hs_token'), fcmToken }) });
     const dados = await r.json();
-    st.textContent = dados.ok
-      ? 'Pronto! Este celular está registrado e vai receber os avisos da sua filial.'
-      : (dados.erro || 'Não consegui registrar este celular no servidor.');
+    if (dados.ok) {
+      localStorage.setItem('hs_push','ok');
+      st.textContent = 'Pronto! Este celular está registrado e vai receber os avisos da sua filial.';
+      mostrarHome();
+    } else if ((dados.erro||'').includes('Sessão')) {
+      st.textContent = 'Sua sessão venceu. Entre de novo para ativar.';
+      localStorage.removeItem('hs_perfil'); localStorage.removeItem('hs_token');
+      document.getElementById('ativarNotif').classList.add('hidden');
+      document.getElementById('login').classList.remove('hidden');
+    } else {
+      st.textContent = dados.erro || 'Não consegui registrar este celular no servidor.';
+    }
   } catch (e) {
     st.textContent = 'Erro ao registrar: ' + (e.message || e);
   }
