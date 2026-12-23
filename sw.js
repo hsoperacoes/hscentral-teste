@@ -17,3 +17,5 @@ self.addEventListener('notificationclick', (e) => {
   const url = (e.notification.data && e.notification.data.url) || 'app.html';
   e.waitUntil(clients.openWindow(url));
 });
+
+self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });
