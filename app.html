@@ -7,6 +7,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f172a">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -131,13 +133,36 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCNsyyr9dcdO61v8jQxmk-UCydFCutp7dQ",
+  authDomain: "hs-central.firebaseapp.com",
+  projectId: "hs-central",
+  storageBucket: "hs-central.firebasestorage.app",
+  messagingSenderId: "889477130388",
+  appId: "1:889477130388:web:3862598f4c86d6be316c81"
+};
+const VAPID_KEY = "BHPEeavlxihaxV-ogkgpdWYnpN-LC06KPPuf6tYW-MfiNLwkaJVRFImkFhfUPCfwGdMmTilrbDsvCiABDJjja_0";
+
 document.getElementById('btnNotif').onclick = async () => {
   const st = document.getElementById('statusNotif');
-  if (!('Notification' in window)) { st.textContent = 'Este navegador não suporta notificações. No iPhone, instale o app na tela inicial primeiro.'; return; }
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) { st.textContent = 'Este navegador não suporta notificações. No iPhone, instale o app na tela inicial primeiro.'; return; }
   const perm = await Notification.requestPermission();
-  st.textContent = perm === 'granted'
-    ? 'Notificações ativadas neste celular. No sistema de verdade, este aparelho fica registrado para receber os avisos da filial.'
-    : 'Permissão negada. Ative as notificações nas configurações do navegador/celular.';
+  if (perm !== 'granted') { st.textContent = 'Permissão negada. Ative as notificações nas configurações do navegador/celular.'; return; }
+  st.textContent = 'Registrando este celular...';
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+    const messaging = firebase.messaging();
+    const fcmToken = await messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    if (!fcmToken) { st.textContent = 'Não consegui registrar este celular. Tenta de novo.'; return; }
+    const r = await fetch(API_LOGIN, { method: 'POST', body: JSON.stringify({ action: 'registrarDispositivo', token: localStorage.getItem('hs_token'), fcmToken }) });
+    const dados = await r.json();
+    st.textContent = dados.ok
+      ? 'Pronto! Este celular está registrado e vai receber os avisos da sua filial.'
+      : (dados.erro || 'Não consegui registrar este celular no servidor.');
+  } catch (e) {
+    st.textContent = 'Erro ao registrar: ' + (e.message || e);
+  }
 };
 
 document.getElementById('btnTeste').onclick = async () => {
