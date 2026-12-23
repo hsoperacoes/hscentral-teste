@@ -16,8 +16,8 @@ messaging.onBackgroundMessage((payload) => {
   const n = payload.notification || {};
   self.registration.showNotification(n.title || 'HS Central', {
     body: n.body || 'Você tem uma nova notificação.',
-    icon: 'logo.png',
-    badge: 'logo.png',
+    icon: 'icon-192.png', silent: false, vibrate: [200,100,200],
+    badge: 'icon-192.png',
     data: { url: (payload.data && payload.data.url) || 'app.html' }
   });
 });

@@ -54,6 +54,13 @@ button.sec{background:#334155}
     <p id="instrucaoInstalar" style="color:#94a3b8;font-size:14px"></p>
   </section>
 
+  <section id="ativarNotif" class="card hidden">
+    <strong>Ative as notificações para continuar</strong>
+    <p style="color:#94a3b8">É por elas que você recebe reserva nova, folga e falta da sua filial, com som, mesmo com o aplicativo fechado.</p>
+    <button id="btnAtivarNotif">Permitir notificações</button>
+    <p id="msgNotifGate" style="color:#94a3b8;font-size:14px"></p>
+  </section>
+
   <section id="login" class="card">
     <strong>Entrar</strong>
     <label for="usuario">Usuário</label>
@@ -69,7 +76,7 @@ button.sec{background:#334155}
     <div class="card">
       <strong>Notificações <span class="badge hidden" id="qtdNotif">0</span></strong>
       <div id="listaNotif"><p style="color:#94a3b8;font-size:14px">Carregando notificações...</p></div>
-      <button class="sec" id="btnNotif">Ativar notificações neste celular</button>
+      <button class="sec hidden" id="btnNotif">Ativar notificações neste celular</button>
             <p id="statusNotif" style="color:#94a3b8;font-size:13px"></p>
     </div>
 
@@ -103,6 +110,13 @@ const MODULOS_VENDEDOR = [
 let perfil = localStorage.getItem('hs_perfil') || '';
 
 function mostrarHome() {
+  if (Notification.permission !== 'granted' || localStorage.getItem('hs_push') !== 'ok') {
+    document.getElementById('ativarNotif').classList.remove('hidden');
+    document.getElementById('home').classList.add('hidden');
+    document.getElementById('login').classList.add('hidden');
+    return;
+  }
+  document.getElementById('ativarNotif').classList.add('hidden');
   document.getElementById('login').classList.add('hidden');
   document.getElementById('home').classList.remove('hidden');
   document.getElementById('sub').textContent = 'Logado como ' + (localStorage.getItem('hs_nome') || (perfil === 'gerente' ? 'Gerente' : 'Vendedor')) + ' — filial ' + (localStorage.getItem('hs_filial') || '');
@@ -167,6 +181,7 @@ function atualizarBotaoNotif() {
   else b.classList.remove('hidden');
 }
 atualizarBotaoNotif();
+document.getElementById('btnAtivarNotif').onclick = () => document.getElementById('btnNotif').click();
 document.getElementById('btnNotif').onclick = async () => {
   const st = document.getElementById('statusNotif');
   if (!('Notification' in window) || !('serviceWorker' in navigator)) { st.textContent = 'Este navegador não suporta notificações. No iPhone, instale o app na tela inicial primeiro.'; return; }
