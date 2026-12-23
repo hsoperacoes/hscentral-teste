@@ -311,7 +311,7 @@ function appInstalado() {
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
 function verificarInstalacao() {
-  if (appInstalado()) return;
+  if (appInstalado() || localStorage.getItem('hs_perfil')) return;
   document.getElementById('instalar').classList.remove('hidden');
   document.getElementById('login').classList.add('hidden');
   document.getElementById('home').classList.add('hidden');
@@ -329,9 +329,9 @@ verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
 fetch('https://script.google.com/macros/s/AKfycbx1HDzA2b478DAhi5ONS6TstKieKf4lvFM9wzib9McUrdP7Z4Xwhb6SrUt5KW1YcR3x/exec?api=catalogoEAN').then(r=>r.json()).then(d=>{ if(d&&d.itens) localStorage.setItem('hs_catalogo_qtd', d.itens.length); }).catch(()=>{});
 
-document.getElementById('versaoApp').textContent='Versão 23/12 14:01';
+document.getElementById('versaoApp').textContent='Versão 23/12 14:48';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
-if (perfil && appInstalado()) mostrarHome();
+if (perfil) mostrarHome();
 </script>
 </body>
 </html>
