@@ -167,7 +167,7 @@ function mostrarHome() {
   const mods = perfil === 'master' ? MODULOS_MASTER : (perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR);
   carregarNotificacoes();
   document.getElementById('modulos').innerHTML = mods.map(m =>
-    '<a class="tile" href="' + m[2] + '?v=' + Date.now() + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
+    '<a class="tile" href="' + m[2] + '&rev=24' + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
 }
 
 const API_LOGIN = 'https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec';
@@ -208,7 +208,7 @@ document.getElementById('btnSair').onclick = async () => {
 };
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(() => {});
 }
 
 const FIREBASE_CONFIG = {
@@ -318,7 +318,7 @@ function appInstalado() {
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
 function verificarInstalacao() {
-  if (appInstalado() || (sessionStorage.getItem('hs_voltar') && localStorage.getItem('hs_perfil'))) return;
+  if (appInstalado()) return;
   document.getElementById('instalar').classList.remove('hidden');
   document.getElementById('login').classList.add('hidden');
   document.getElementById('home').classList.add('hidden');
@@ -334,7 +334,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 23/12 16:37';
+document.getElementById('versaoApp').textContent='Versão 23/12 16:59';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (perfil) mostrarHome();
 </script>
