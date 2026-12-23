@@ -1,0 +1,176 @@
+/* HS Central — tema escuro do aplicativo (mesmo visual do app.html)
+   Carregado depois dos CSS de cada página. Só aparência:
+   não altera display de modais/scanners nem esconde elementos. */
+
+:root {
+  color-scheme: dark;
+  --hs-bg: #0f172a;
+  --hs-card: #1e293b;
+  --hs-border: #334155;
+  --hs-blue: #2563eb;
+  --hs-blue-light: #60a5fa;
+  --hs-text: #e2e8f0;
+  --hs-muted: #94a3b8;
+}
+
+body {
+  background: var(--hs-bg) !important;
+  background-color: var(--hs-bg) !important;
+  color: var(--hs-text) !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  padding-top: 64px !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--hs-text) !important;
+  font-family: Inter, system-ui, sans-serif !important;
+}
+
+p, span, div, li, td, th, label, small, strong, b {
+  font-family: Inter, system-ui, sans-serif;
+}
+
+label, .question-title, .subtitle, .sub, .hint {
+  color: var(--hs-muted) !important;
+}
+
+a { color: var(--hs-blue-light) !important; }
+
+/* Containers e cartões */
+.container, .form-container, .card, .wrap, .page-wrapper,
+.modal-content, .recusa-card, .loading-content, .result,
+.output-area, .input-area, .section {
+  background: var(--hs-card) !important;
+  background-color: var(--hs-card) !important;
+  color: var(--hs-text) !important;
+  border: 1px solid var(--hs-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35) !important;
+}
+
+.page-wrapper, .wrap {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Campos */
+input, select, textarea {
+  background: var(--hs-bg) !important;
+  background-color: var(--hs-bg) !important;
+  color: var(--hs-text) !important;
+  border: 1px solid var(--hs-border) !important;
+  border-radius: 10px !important;
+  font-family: Inter, system-ui, sans-serif !important;
+  font-size: 16px !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--hs-blue) !important;
+  outline: 2px solid rgba(37, 99, 235, .45) !important;
+}
+
+input::placeholder, textarea::placeholder { color: #64748b !important; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--hs-blue); }
+
+/* Botões (preserva botões de perigo/fechar/excluir com a cor própria) */
+button, .btn, .submit-button, .form-link, input[type="submit"], input[type="button"] {
+  background: var(--hs-blue) !important;
+  background-color: var(--hs-blue) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-family: Inter, system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+button:hover, .btn:hover, .submit-button:hover, .form-link:hover {
+  filter: brightness(1.12);
+}
+
+button.secondary, .btn.secondary, .secondary, .back-button, .home-btn, .logout {
+  background: var(--hs-border) !important;
+  background-color: var(--hs-border) !important;
+  color: var(--hs-text) !important;
+}
+
+/* Tabelas */
+table { color: var(--hs-text) !important; border-collapse: collapse; }
+th {
+  background: var(--hs-bg) !important;
+  color: var(--hs-muted) !important;
+  border-color: var(--hs-border) !important;
+}
+td { border-color: var(--hs-border) !important; }
+tr:nth-child(even) td { background: rgba(15, 23, 42, .55) !important; }
+
+/* Câmera / leitores: sempre visíveis e em tamanho funcional.
+   Não mexer em display, position ou dimensões definidas pelas páginas. */
+video, canvas {
+  max-width: 100%;
+  background: #000;
+}
+#scanner video, #scanner canvas,
+#scannerOverlayNF44 video, #scannerOverlayNF44 canvas {
+  max-width: none;
+}
+
+/* Códigos de barras gerados precisam de fundo branco para leitura/impressão */
+.barcode-item, .barcode-svg {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+/* Barra superior do aplicativo */
+.hs-app-topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  /* abaixo dos overlays de scanner/modal das páginas (z-index 1000+) */
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  background: var(--hs-card);
+  border-bottom: 1px solid var(--hs-border);
+  font-family: Inter, system-ui, sans-serif;
+}
+.hs-app-topbar img {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.hs-app-topbar .hs-app-nome {
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--hs-text);
+}
+.hs-app-topbar .hs-app-voltar {
+  margin-left: auto;
+  color: var(--hs-blue-light) !important;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--hs-border);
+  border-radius: 10px;
+  background: var(--hs-bg);
+}
+
+/* Impressão (gerador de códigos): volta ao papel branco */
+@media print {
+  .hs-app-topbar { display: none !important; }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    padding-top: 0 !important;
+  }
+  .container, .form-container, .card, .output-area {
+    background: #fff !important;
+    color: #000 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
