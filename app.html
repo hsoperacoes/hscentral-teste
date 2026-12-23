@@ -322,12 +322,14 @@ function verificarInstalacao() {
 }
 document.getElementById('btnInstalar').onclick = async () => {
   if (promptInstalar) { promptInstalar.prompt(); await promptInstalar.userChoice; }
-  else document.getElementById('instrucaoInstalar').scrollIntoView();
+  else { document.getElementById('instrucaoInstalar').textContent='O navegador não liberou a instalação automática (geralmente porque o aplicativo já está instalado neste celular, ou foi recusado antes). Se já tiver o ícone do HS Central, abra por ele. Se não tiver: toque no menu do navegador (⋮) e escolha "Instalar aplicativo" ou "Adicionar à tela inicial".'; document.getElementById('instrucaoInstalar').scrollIntoView(); alert('Se o HS Central já estiver instalado, abra pelo ícone dele na tela inicial. Se não estiver, toque no menu ⋮ do navegador e escolha Instalar aplicativo.'); }
 };
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
+// Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
+fetch('https://script.google.com/macros/s/AKfycbx1HDzA2b478DAhi5ONS6TstKieKf4lvFM9wzib9McUrdP7Z4Xwhb6SrUt5KW1YcR3x/exec?api=catalogoEAN').then(r=>r.json()).then(d=>{ if(d&&d.itens) localStorage.setItem('hs_catalogo_qtd', d.itens.length); }).catch(()=>{});
 
-document.getElementById('versaoApp').textContent='Versão 23/12 13:55';
+document.getElementById('versaoApp').textContent='Versão 23/12 13:56';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (perfil && appInstalado()) mostrarHome();
 </script>

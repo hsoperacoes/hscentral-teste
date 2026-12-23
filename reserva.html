@@ -403,7 +403,7 @@
   const pecasEl = document.getElementById('pecas');
   const listaEl = document.getElementById('listaPecas');
   function normEan(x){ return String(x).replace(/\D/g,'').replace(/^0+/,''); }
-  let catalogoPronto = fetch(URL_CATALOGO+'&t='+Date.now()).then(r=>r.json()).then(d=>{
+  let catalogoPronto = fetch(URL_CATALOGO).then(r=>r.json()).then(d=>{
     if(d && d.success && Array.isArray(d.itens)) d.itens.forEach(r=>{ if(r&&r[0]){ var k=normEan(r[0]); catalogo[k]={codigo:r[1]||'---',cor:r[2]||'---',tamanho:r[3]||'---'}; catalogo[String(r[0]).replace(/\D/g,'')]=catalogo[k]; } });
     return Object.keys(catalogo).length;
   }).catch(()=>0);
