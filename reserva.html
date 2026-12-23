@@ -402,9 +402,11 @@
   let catalogo = {}, scanner = null, lendo = false, pecaAtual = null;
   const pecasEl = document.getElementById('pecas');
   const listaEl = document.getElementById('listaPecas');
-  fetch(URL_CATALOGO).then(r=>r.json()).then(d=>{
-    if(d && d.success && Array.isArray(d.itens)) d.itens.forEach(r=>{ if(r&&r[0]) catalogo[String(r[0])]={codigo:r[1]||'---',cor:r[2]||'---',tamanho:r[3]||'---'}; });
-  }).catch(()=>{});
+  function normEan(x){ return String(x).replace(/\D/g,'').replace(/^0+/,''); }
+  let catalogoPronto = fetch(URL_CATALOGO+'&t='+Date.now()).then(r=>r.json()).then(d=>{
+    if(d && d.success && Array.isArray(d.itens)) d.itens.forEach(r=>{ if(r&&r[0]){ var k=normEan(r[0]); catalogo[k]={codigo:r[1]||'---',cor:r[2]||'---',tamanho:r[3]||'---'}; catalogo[String(r[0]).replace(/\D/g,'')]=catalogo[k]; } });
+    return Object.keys(catalogo).length;
+  }).catch(()=>0);
   function linhas(){ return pecasEl.value.split('\n').map(x=>x.trim()).filter(Boolean); }
   function atualizar(){
     const ls = linhas();
@@ -424,7 +426,8 @@
       if(lendo) return; lendo=true;
       const ean = String(texto).replace(/\D/g,'');
       await parar();
-      const info = catalogo[ean];
+      await catalogoPronto;
+      const info = catalogo[ean] || catalogo[normEan(ean)];
       pecaAtual = info ? (info.codigo+' - '+info.cor+' - Tam '+info.tamanho+' (EAN '+ean+')') : ('EAN '+ean+' (peça não encontrada no catálogo)');
       const box=document.getElementById('pecaLida');
       box.innerHTML = '<strong style="font-size:18px">'+pecaAtual+'</strong><br><span style="color:#94a3b8">Confira se é essa a peça.</span>';
@@ -443,7 +446,7 @@
   document.getElementById('btnBipar').onclick = async ()=>{
     if(linhas().length>=3){ alert('A reserva é de até 3 peças.'); return; }
     var ov=document.getElementById('leitorReserva'); document.body.appendChild(ov); ov.style.display='block'; ov.style.zIndex='99999';
-    try{ await iniciar(); }catch(e){ alert('Não consegui abrir a câmera: '+e); }
+    try{ var qtd=await catalogoPronto; if(!qtd) alert('Catálogo de peças não carregou. Confira a internet e tente de novo.'); await iniciar(); }catch(e){ alert('Não consegui abrir a câmera: '+e); }
   };
   document.getElementById('btnConfirmarPeca').onclick = async ()=>{
     if(!pecaAtual) return;
