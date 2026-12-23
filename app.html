@@ -144,7 +144,7 @@ document.getElementById('btnMuralOk').onclick=async()=>{
 let muralVerificado=false;
 function mostrarHome() {
   if(!muralVerificado){muralVerificado=true;verificarMural().then(tem=>{if(!tem)mostrarHome();});return;}
-  if (Notification.permission !== 'granted' || localStorage.getItem('hs_push') !== 'ok') {
+  if (Notification.permission !== 'granted') {
     document.getElementById('ativarNotif').classList.remove('hidden');
     document.getElementById('home').classList.add('hidden');
     document.getElementById('login').classList.add('hidden');
@@ -324,7 +324,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 
-document.getElementById('versaoApp').textContent='Versão 23/12 13:11';
+document.getElementById('versaoApp').textContent='Versão 23/12 13:17';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (perfil && appInstalado()) mostrarHome();
 </script>
