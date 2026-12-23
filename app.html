@@ -76,8 +76,8 @@ button.sec{background:#334155}
     <div class="card">
       <strong>Notificações <span class="badge hidden" id="qtdNotif">0</span></strong>
       <div id="listaNotif"><p style="color:#94a3b8;font-size:14px">Carregando notificações...</p></div>
-      <button class="sec hidden" id="btnNotif">Ativar notificações neste celular</button>
-            <p id="statusNotif" style="color:#94a3b8;font-size:13px"></p>
+      <button class="sec" id="btnNotif" style="display:none">Ativar notificações neste celular</button>
+            <p id="statusNotif" style="display:none"></p>
     </div>
 
     <div class="grid" id="modulos"></div>
@@ -180,7 +180,7 @@ const VAPID_KEY = "BHPEeavlxihaxV-ogkgpdWYnpN-LC06KPPuf6tYW-MfiNLwkaJVRFImkFhfUP
 function atualizarBotaoNotif() {
   const b = document.getElementById('btnNotif');
   if (Notification.permission === 'granted' && localStorage.getItem('hs_push') === 'ok') b.classList.add('hidden');
-  else b.classList.remove('hidden');
+  b.style.display='none';
 }
 atualizarBotaoNotif();
 document.getElementById('btnAtivarNotif').onclick = () => document.getElementById('btnNotif').click();
