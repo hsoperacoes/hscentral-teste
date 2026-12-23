@@ -14,7 +14,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css?version=4.0" />
 
   <!-- ✅ Html5Qrcode (usado para NF 44 e EAN) -->
-  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
 
@@ -3883,7 +3883,14 @@ const scannerDiv = document.getElementById("scanner");
         : undefined;
 
       const configIOSNF44 = {
-        fps: 12,
+        fps: 20,
+        // iOS/Safari: sem pedir resolução, a câmera vem fraca e o CODE_128
+        // de 44 dígitos (longo e denso) não resolve. Pedimos Full HD ideal.
+        videoConstraints: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        },
         qrbox: (viewfinderWidth, viewfinderHeight) => {
           let largura = Number(viewfinderWidth);
           let altura = Number(viewfinderHeight);
@@ -3896,8 +3903,8 @@ const scannerDiv = document.getElementById("scanner");
           if(!Number.isFinite(largura) || largura <= 0) largura = Math.max(280, window.innerWidth || 390);
           if(!Number.isFinite(altura) || altura <= 0) altura = Math.max(320, window.innerHeight || 700);
 
-          const boxW = Math.max(250, Math.floor(largura * 0.94));
-          const boxH = Math.max(90, Math.min(180, Math.floor(altura * 0.23)));
+          const boxW = Math.max(250, Math.floor(largura * 0.98));
+          const boxH = Math.max(140, Math.min(320, Math.floor(altura * 0.42)));
 
           return {
             width: Math.min(boxW, Math.floor(largura)),
