@@ -334,9 +334,9 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 23/12 15:54';
+document.getElementById('versaoApp').textContent='Versão 23/12 16:30';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
-if (perfil && (appInstalado() || sessionStorage.getItem('hs_voltar'))) mostrarHome();
+if (perfil) mostrarHome();
 </script>
 </body>
 </html>
