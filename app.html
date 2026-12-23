@@ -70,8 +70,7 @@ button.sec{background:#334155}
       <strong>Notificações <span class="badge hidden" id="qtdNotif">0</span></strong>
       <div id="listaNotif"><p style="color:#94a3b8;font-size:14px">Carregando notificações...</p></div>
       <button class="sec" id="btnNotif">Ativar notificações neste celular</button>
-      <button class="sec" id="btnTeste">Enviar notificação de teste</button>
-      <p id="statusNotif" style="color:#94a3b8;font-size:13px"></p>
+            <p id="statusNotif" style="color:#94a3b8;font-size:13px"></p>
     </div>
 
     <div class="grid" id="modulos"></div>
@@ -106,7 +105,7 @@ let perfil = localStorage.getItem('hs_perfil') || '';
 function mostrarHome() {
   document.getElementById('login').classList.add('hidden');
   document.getElementById('home').classList.remove('hidden');
-  document.getElementById('sub').textContent = (localStorage.getItem('hs_nome') || (perfil === 'gerente' ? 'Gerente' : 'Vendedor')) + ' — filial ' + (localStorage.getItem('hs_filial') || '');
+  document.getElementById('sub').textContent = 'Logado como ' + (localStorage.getItem('hs_nome') || (perfil === 'gerente' ? 'Gerente' : 'Vendedor')) + ' — filial ' + (localStorage.getItem('hs_filial') || '');
   const mods = perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR;
   carregarNotificacoes();
   document.getElementById('modulos').innerHTML = mods.map(m =>
@@ -162,6 +161,12 @@ const FIREBASE_CONFIG = {
 };
 const VAPID_KEY = "BHPEeavlxihaxV-ogkgpdWYnpN-LC06KPPuf6tYW-MfiNLwkaJVRFImkFhfUPCfwGdMmTilrbDsvCiABDJjja_0";
 
+function atualizarBotaoNotif() {
+  const b = document.getElementById('btnNotif');
+  if (Notification.permission === 'granted' && localStorage.getItem('hs_push') === 'ok') b.classList.add('hidden');
+  else b.classList.remove('hidden');
+}
+atualizarBotaoNotif();
 document.getElementById('btnNotif').onclick = async () => {
   const st = document.getElementById('statusNotif');
   if (!('Notification' in window) || !('serviceWorker' in navigator)) { st.textContent = 'Este navegador não suporta notificações. No iPhone, instale o app na tela inicial primeiro.'; return; }
@@ -184,19 +189,6 @@ document.getElementById('btnNotif').onclick = async () => {
   }
 };
 
-document.getElementById('btnTeste').onclick = async () => {
-  const st = document.getElementById('statusNotif');
-  if (!('Notification' in window) || Notification.permission !== 'granted') {
-    st.textContent = 'Ative as notificações primeiro, no botão acima.';
-    return;
-  }
-  const reg = await navigator.serviceWorker.ready;
-  await reg.showNotification('HS Central', {
-    body: 'Reserva vencendo: 3 peças vencem em 2 horas na sua filial.',
-    icon: 'logo.png'
-  });
-  st.textContent = 'Notificação de teste enviada — olha a barra de notificações do celular.';
-};
 
 
 let notificacoes = [];
