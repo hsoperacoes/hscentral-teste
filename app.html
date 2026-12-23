@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HS Central — App</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0f172a;color:#e2e8f0}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.top img{width:48px;height:48px;border-radius:12px}
+.top h1{font-size:20px;margin:0}
+.top p{margin:2px 0 0;color:#94a3b8;font-size:13px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:#94a3b8;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:700;margin-top:16px;cursor:pointer}
+button.sec{background:#334155}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:block;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px 14px;color:#e2e8f0;text-decoration:none;font-weight:700}
+.tile i{display:block;font-size:24px;margin-bottom:10px;color:#60a5fa}
+.notif{border-left:4px solid #2563eb;padding:10px 12px;background:#0f172a;border-radius:10px;margin-top:10px}
+.notif small{color:#94a3b8}
+.badge{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}
+.hidden{display:none}
+.erro{color:#f87171;font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="logo.png" alt="HS">
+    <div><h1>HS Central</h1><p id="sub">Protótipo do aplicativo — versão de teste</p></div>
+  </div>
+
+  <section id="login" class="card">
+    <strong>Entrar</strong>
+    <label for="usuario">Usuário</label>
+    <input id="usuario" autocomplete="username" placeholder="ex.: gerente.artur">
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <button id="btnEntrar">Entrar</button>
+    <p class="erro hidden" id="erroLogin"></p>
+    <p style="color:#94a3b8;font-size:13px">Teste: usuário <b>gerente</b> ou <b>vendedor</b>, senha <b>1234</b>. No sistema de verdade, o login será conferido no back-end e cada gerente verá só a filial dele.</p>
+  </section>
+
+  <section id="home" class="hidden">
+    <div class="card">
+      <strong>Notificações <span class="badge" id="qtdNotif">3</span></strong>
+      <div class="notif"><b>Reserva vencendo</b><br>3 peças reservadas vencem em 2 horas.<br><small>Hoje, 09:12</small></div>
+      <div class="notif"><b>Folga agendada</b><br>Folga de amanhã registrada para a equipe.<br><small>Hoje, 08:40</small></div>
+      <div class="notif"><b>Falta registrada</b><br>Nova falta lançada na sua filial.<br><small>Ontem, 17:05</small></div>
+      <button class="sec" id="btnNotif">Ativar notificações neste celular</button>
+      <button class="sec" id="btnTeste">Enviar notificação de teste</button>
+      <p id="statusNotif" style="color:#94a3b8;font-size:13px"></p>
+    </div>
+
+    <div class="grid" id="modulos"></div>
+    <button class="sec" id="btnSair">Sair</button>
+  </section>
+</div>
+
+<script>
+const MODULOS_GERENTE = [
+  ['fa-calendar-days','Folgas','folgas.html'],
+  ['fa-user-xmark','Falta','falta.html'],
+  ['fa-shirt','Reserva de Peças','reserva.html'],
+  ['fa-file-invoice','Conferência de NF','conf.html'],
+  ['fa-boxes-stacked','Recebimento de NF','nf.html'],
+  ['fa-arrow-right-arrow-left','Transferência','transferencia.html'],
+  ['fa-bag-shopping','Contagem de Sacola','sacola.html'],
+  ['fa-triangle-exclamation','Divergência de NFs','divergencia.html']
+];
+const MODULOS_VENDEDOR = [
+  ['fa-shirt','Reserva de Peças','reserva.html'],
+  ['fa-barcode','Gerador de Códigos','gerador.html']
+];
+
+let perfil = localStorage.getItem('hs_perfil') || '';
+
+function mostrarHome() {
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  document.getElementById('sub').textContent = perfil === 'gerente' ? 'Gerente — acesso completo da filial' : 'Vendedor — ferramentas da loja';
+  const mods = perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR;
+  document.getElementById('modulos').innerHTML = mods.map(m =>
+    '<a class="tile" href="' + m[2] + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
+}
+
+document.getElementById('btnEntrar').onclick = () => {
+  const u = document.getElementById('usuario').value.trim().toLowerCase();
+  const s = document.getElementById('senha').value;
+  const erro = document.getElementById('erroLogin');
+  if ((u === 'gerente' || u === 'vendedor') && s === '1234') {
+    perfil = u;
+    localStorage.setItem('hs_perfil', perfil);
+    erro.classList.add('hidden');
+    mostrarHome();
+  } else {
+    erro.textContent = 'Usuário ou senha incorretos. No teste: gerente ou vendedor, senha 1234.';
+    erro.classList.remove('hidden');
+  }
+};
+
+document.getElementById('btnSair').onclick = () => {
+  localStorage.removeItem('hs_perfil');
+  location.reload();
+};
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+document.getElementById('btnNotif').onclick = async () => {
+  const st = document.getElementById('statusNotif');
+  if (!('Notification' in window)) { st.textContent = 'Este navegador não suporta notificações. No iPhone, instale o app na tela inicial primeiro.'; return; }
+  const perm = await Notification.requestPermission();
+  st.textContent = perm === 'granted'
+    ? 'Notificações ativadas neste celular. No sistema de verdade, este aparelho fica registrado para receber os avisos da filial.'
+    : 'Permissão negada. Ative as notificações nas configurações do navegador/celular.';
+};
+
+document.getElementById('btnTeste').onclick = async () => {
+  const st = document.getElementById('statusNotif');
+  if (!('Notification' in window) || Notification.permission !== 'granted') {
+    st.textContent = 'Ative as notificações primeiro, no botão acima.';
+    return;
+  }
+  const reg = await navigator.serviceWorker.ready;
+  await reg.showNotification('HS Central', {
+    body: 'Reserva vencendo: 3 peças vencem em 2 horas na sua filial.',
+    icon: 'logo.png'
+  });
+  st.textContent = 'Notificação de teste enviada — olha a barra de notificações do celular.';
+};
+
+if (perfil) mostrarHome();
+</script>
+</body>
+</html>
