@@ -380,6 +380,7 @@
 
           const texto = await resp.text();
           console.log('Resposta App Web:', texto);
+try { const dados={}; formData.forEach((v,k)=>dados[k]=v); await fetch("https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec",{method:"POST",body:JSON.stringify({action:"novoEvento",tipo:"falta",dados})}); } catch(e) {}
           alert('Falta cadastrada com sucesso!');
           formFalta.reset();
           diasContainer.style.display = 'none';

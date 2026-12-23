@@ -183,6 +183,16 @@ function atualizarBotaoNotif() {
   b.style.display='none';
 }
 atualizarBotaoNotif();
+// Notificação com o aplicativo aberto na tela
+try {
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  firebase.messaging().onMessage(async (payload) => {
+    const n = payload.notification || {};
+    const reg = await navigator.serviceWorker.getRegistration('firebase-messaging-sw.js') || await navigator.serviceWorker.ready;
+    reg.showNotification(n.title || 'HS Central', { body: n.body || '', icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200,100,200], silent: false });
+    if (typeof carregarNotificacoes === 'function') carregarNotificacoes();
+  });
+} catch(e) {}
 document.getElementById('btnAtivarNotif').onclick = () => document.getElementById('btnNotif').click();
 document.getElementById('btnNotif').onclick = async () => {
   const st = { set textContent(v){ document.getElementById('statusNotif').textContent=v; document.getElementById('msgNotifGate').textContent=v; } };

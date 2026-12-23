@@ -277,7 +277,8 @@
               return;
             }
 
-            alert("Folga cadastrada com sucesso!");
+            try { const dados={}; formData.forEach((v,k)=>dados[k]=v); await fetch("https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec",{method:"POST",body:JSON.stringify({action:"novoEvento",tipo:"folga",dados})}); } catch(e) {}
+          alert("Folga cadastrada com sucesso!");
             formFolgas.reset();
             funcSel.innerHTML = '<option value="">Selecione um funcionário</option>';
             motivoOutrosDiv.style.display = "none";

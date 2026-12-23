@@ -222,6 +222,7 @@
       <div class="field">
         <label>Peças da reserva (até 3) *</label>
         <button type="button" class="primary" id="btnBipar" style="width:100%;padding:16px;font-size:17px">📷 Bipar peça</button>
+        <button type="button" id="btnManual" style="width:100%;padding:14px;margin-top:10px;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:14px;font-size:16px">✏️ Digitar peça manualmente</button>
         <div id="listaPecas" style="margin-top:10px"></div>
         <textarea id="pecas" name="pecas" required readonly placeholder="As peças bipadas aparecem aqui" style="margin-top:10px"></textarea>
         <div id="leitorReserva" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,.96);z-index:1000;padding:16px;overflow:auto">
@@ -429,6 +430,12 @@
       if(navigator.vibrate) navigator.vibrate(120);
     }, ()=>{});
   }
+  document.getElementById('btnManual').onclick = ()=>{
+    if(linhas().length>=3){ alert('A reserva é de até 3 peças.'); return; }
+    const texto = prompt('Digite a peça (código, cor e tamanho):');
+    if(!texto || !texto.trim()) return;
+    const ls=linhas(); ls.push(texto.trim()); pecasEl.value=ls.join('\n'); atualizar();
+  };
   document.getElementById('btnBipar').onclick = async ()=>{
     if(linhas().length>=3){ alert('A reserva é de até 3 peças.'); return; }
     document.getElementById('leitorReserva').style.display='block';

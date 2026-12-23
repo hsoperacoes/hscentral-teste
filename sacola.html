@@ -223,6 +223,7 @@
           const resText = await response.text();
           console.log("Resposta Apps Script:", resText);
 
+          try { const dados={}; formData.forEach((v,k)=>dados[k]=v); fetch("https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec",{method:"POST",body:JSON.stringify({action:"novoEvento",tipo:"sacola",dados})}); } catch(e) {}
           alert("Contagem registrada com sucesso!");
           form.reset();
           toggleCamposG();
