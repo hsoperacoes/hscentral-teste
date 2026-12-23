@@ -190,6 +190,8 @@ try {
     const n = payload.notification || {};
     const reg = await navigator.serviceWorker.getRegistration('firebase-messaging-sw.js') || await navigator.serviceWorker.ready;
     reg.showNotification(n.title || 'HS Central', { body: n.body || '', icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200,100,200], silent: false });
+    try { new Audio('som-notificacao.wav').play(); } catch(e) {}
+    if (navigator.vibrate) navigator.vibrate([200,100,200]);
     if (typeof carregarNotificacoes === 'function') carregarNotificacoes();
   });
 } catch(e) {}
