@@ -74,6 +74,16 @@ button.sec{background:#334155}
   </section>
 
   
+<section id="trocarSenha" class="card hidden">
+    <strong>Crie sua senha pessoal</strong>
+    <p style="color:#94a3b8">Primeiro acesso: troque a senha padrão por uma senha só sua para continuar.</p>
+    <label for="novaSenha">Nova senha</label>
+    <input id="novaSenha" type="password" autocomplete="new-password" placeholder="Mínimo 4 caracteres">
+    <label for="novaSenha2">Repita a nova senha</label>
+    <input id="novaSenha2" type="password" autocomplete="new-password" placeholder="Repita a senha">
+    <button id="btnTrocarSenha">Salvar minha senha</button>
+    <p class="erro hidden" id="erroSenha"></p>
+  </section>
 <section id="muralGate" class="hidden" style="position:fixed;inset:0;z-index:9999;background:#0f172a;padding:28px 20px;overflow:auto">
   <h1>📌 Mural</h1>
   <div id="muralMsg"></div>
@@ -200,7 +210,7 @@ document.getElementById('btnEntrar').onclick = async () => {
       localStorage.setItem('hs_nome', dados.nome || '');
       localStorage.setItem('hs_filial', dados.filial || '');
       erro.classList.add('hidden');
-      mostrarHome();
+      if(dados.trocar_senha){document.getElementById('login').classList.add('hidden');document.getElementById('trocarSenha').classList.remove('hidden');}else mostrarHome();
     } else {
       erro.textContent = dados.erro || 'Usuário ou senha incorretos.';
       erro.classList.remove('hidden');
@@ -213,6 +223,18 @@ document.getElementById('btnEntrar').onclick = async () => {
   }
 };
 
+document.getElementById('btnTrocarSenha').onclick = async () => {
+  const n1=document.getElementById('novaSenha').value, n2=document.getElementById('novaSenha2').value;
+  const erro=document.getElementById('erroSenha');
+  if(n1.length<4||n1==='1234'){erro.textContent='A senha precisa ter pelo menos 4 caracteres e ser diferente da padrão.';erro.classList.remove('hidden');return;}
+  if(n1!==n2){erro.textContent='As senhas não conferem.';erro.classList.remove('hidden');return;}
+  try{
+    const r=await fetch(API_LOGIN,{method:'POST',body:JSON.stringify({action:'trocarSenha',token:localStorage.getItem('hs_token'),nova_senha:n1})});
+    const d=await r.json();
+    if(d.ok){document.getElementById('trocarSenha').classList.add('hidden');mostrarHome();}
+    else{erro.textContent=d.erro||'Não consegui trocar a senha.';erro.classList.remove('hidden');}
+  }catch(e){erro.textContent='Não consegui falar com o servidor.';erro.classList.remove('hidden');}
+};
 document.getElementById('btnSair').onclick = async () => {
   try { await fetch(API_LOGIN, { method:'POST', body: JSON.stringify({action:'desregistrarDispositivo', token: localStorage.getItem('hs_token')}) }); } catch(e) {}
   localStorage.removeItem('hs_push');
@@ -371,7 +393,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 23/12 17:31';
+document.getElementById('versaoApp').textContent='Versão 23/12 17:48';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (appInstalado() && perfil) mostrarHome();
 </script>

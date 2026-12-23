@@ -23,7 +23,15 @@ const token=localStorage.getItem('hs_token');
 const tipo=document.getElementById('destinoTipo');
 tipo.onchange=()=>{document.getElementById('wrapFilial').style.display=tipo.value==='FILIAL'?'block':'none';document.getElementById('wrapPessoa').style.display=tipo.value==='PESSOA'?'block':'none';};
 fetch(API,{method:'POST',body:JSON.stringify({action:'listarUsuarios',token})}).then(r=>r.json()).then(d=>{
- if(d.ok){document.getElementById('pessoa').innerHTML=d.usuarios.map(u=>'<option value="'+u.usuario+'">'+u.nome+' — '+u.perfil+' — '+u.filial+'</option>').join('');}
+ if(d.ok){
+   const ordem={gerente:0,vendedor:1,master:2};
+   const limpos=d.usuarios.filter(u=>u.nome&&!/^(funcionario|funcionário|vendedora|auxiliar|artur malhas)/i.test(u.nome.trim()));
+   const filiais=[...new Set(limpos.map(u=>u.filial))].sort();
+   document.getElementById('pessoa').innerHTML=filiais.map(f=>{
+     const lista=limpos.filter(u=>u.filial===f).sort((a,b)=>(ordem[a.perfil]??9)-(ordem[b.perfil]??9)||a.nome.localeCompare(b.nome));
+     return '<optgroup label="'+f+'">'+lista.map(u=>'<option value="'+u.usuario+'">'+u.nome+(u.perfil==='gerente'?' (gerente)':'')+'</option>').join('')+'</optgroup>';
+   }).join('');
+ }
 }).catch(()=>{});
 document.getElementById('btnEnviar').onclick=async()=>{
  const titulo=document.getElementById('titulo').value.trim(), mensagem=document.getElementById('mensagem').value.trim();
