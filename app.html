@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HS Central — App</title>
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <meta name="theme-color" content="#0f172a">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -41,6 +41,7 @@ button.sec{background:#334155}
 </style>
 </head>
 <body>
+<div id="hsLoading" style="position:fixed;inset:0;z-index:9998;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px"><img src="logo.png" style="width:72px;height:72px;border-radius:18px"><strong style="color:#e2e8f0;font-size:18px">Carregando HS Central...</strong><span style="color:#94a3b8;font-size:14px">Preparando códigos e funcionários</span></div>
 <div class="wrap">
   <div class="top">
     <img src="logo.png" alt="HS">
@@ -327,9 +328,12 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-fetch('https://script.google.com/macros/s/AKfycbx1HDzA2b478DAhi5ONS6TstKieKf4lvFM9wzib9McUrdP7Z4Xwhb6SrUt5KW1YcR3x/exec?api=catalogoEAN').then(r=>r.json()).then(d=>{ if(d&&d.itens) localStorage.setItem('hs_catalogo_qtd', d.itens.length); }).catch(()=>{});
+Promise.race([Promise.all([
+  fetch('https://script.google.com/macros/s/AKfycbx1HDzA2b478DAhi5ONS6TstKieKf4lvFM9wzib9McUrdP7Z4Xwhb6SrUt5KW1YcR3x/exec?api=catalogoEAN').then(r=>r.json()).then(d=>{ if(d&&d.itens) localStorage.setItem('hs_catalogo_qtd', d.itens.length); }).catch(()=>{}),
+  fetch('https://docs.google.com/spreadsheets/d/1PqDe40nKZbslvzJhJSRAP4naHeIp1uiu1xPk1nvssb4/gviz/tq?gid=1390331275').then(r=>r.text()).catch(()=>{})
+]), new Promise(r=>setTimeout(r,8000))]).then(()=>{ var l=document.getElementById('hsLoading'); if(l) l.style.display='none'; });
 
-document.getElementById('versaoApp').textContent='Versão 23/12 14:55';
+document.getElementById('versaoApp').textContent='Versão 23/12 15:19';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (perfil && appInstalado()) mostrarHome();
 </script>

@@ -174,3 +174,6 @@ video, canvas {
     box-shadow: none !important;
   }
 }
+
+/* Um só botão de voltar: o da barra superior */
+.back-button{display:none !important}
