@@ -3602,6 +3602,13 @@ const scannerDiv = document.getElementById("scanner");
 
         conferenciaEnviadaAtual = true;
         envioConcluido = true;
+        try{
+          var totalDiv = Number(data.totalDivergencias ?? data.divergenciasRegistradas ?? divergencias.length ?? 0);
+          if(totalDiv > 0){
+            var detalhesDiv = divergencias.map(function(i){return (i.codigo||i.ean||'')+' '+(i.cor||'')+' Tam '+(i.tamanho||'')+': NF '+(i.qtdNF??'')+' x bipado '+(i.qtdScan??'')+' (dif '+(i.diff??'')+')';}).join(' | ');
+            fetch('https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec',{method:'POST',body:JSON.stringify({action:'novoEvento',tipo:'divergencia',dados:{filial:(nomesFiliais[filialAtual]||filialAtual),conferente:conferenteAtual,chaveAcesso:String(payload.chaveAcesso||''),totalDivergencias:totalDiv,itens:detalhesDiv}})});
+          }
+        }catch(e){}
         try{ await dbExcluirEventosChave_(String(payload.chaveAcesso||"")); }catch(_){ }
         eventosPendentesLocais = [];
 
