@@ -64,9 +64,9 @@ button.sec{background:#334155}
   <section id="login" class="card">
     <strong>Entrar</strong>
     <label for="usuario">Usuário</label>
-    <input id="usuario" autocomplete="username" placeholder="ex.: gerente.artur">
+    <input id="usuario" autocomplete="off" placeholder="ex.: gerente.artur">
     <label for="senha">Senha</label>
-    <input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <input id="senha" type="password" autocomplete="new-password" placeholder="Sua senha">
     <button id="btnEntrar">Entrar</button>
     <p class="erro hidden" id="erroLogin"></p>
     <p style="color:#94a3b8;font-size:13px">Login conferido no back-end de teste. Usuários de teste: <b>gerente</b> ou <b>vendedor</b>, senha <b>1234</b>.</p>
@@ -157,7 +157,7 @@ function mostrarHome() {
   const mods = perfil === 'master' ? MODULOS_MASTER : (perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR);
   carregarNotificacoes();
   document.getElementById('modulos').innerHTML = mods.map(m =>
-    '<a class="tile" href="' + m[2] + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
+    '<a class="tile" href="' + m[2] + '?v=' + Date.now() + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
 }
 
 const API_LOGIN = 'https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec';
@@ -324,6 +324,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 
+document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (perfil && appInstalado()) mostrarHome();
 </script>
 </body>
