@@ -107,9 +107,9 @@ const MODULOS_GERENTE = [
   ['fa-arrow-right-arrow-left','Transferência','transferencia.html'],
   ['fa-bag-shopping','Contagem de Sacola','sacola.html'],
   ['fa-triangle-exclamation','Divergência de NFs','divergencia.html'],
-  ['fa-comment-dots','Sugestões','sugestoes.html'],
-  ['fa-thumbtack','Mural','mural.html']
+  ['fa-comment-dots','Sugestões','sugestoes.html']
 ];
+const MODULOS_MASTER = MODULOS_GERENTE.concat([['fa-thumbtack','Mural','mural.html']]);
 const MODULOS_VENDEDOR = [
   ['fa-shirt','Reserva de Peças','reserva.html'],
   ['fa-barcode','Gerador de Códigos','gerador.html'],
@@ -154,8 +154,8 @@ function mostrarHome() {
   document.getElementById('ativarNotif').classList.add('hidden');
   document.getElementById('login').classList.add('hidden');
   document.getElementById('home').classList.remove('hidden');
-  document.getElementById('sub').textContent = 'Logado como ' + (localStorage.getItem('hs_nome') || (perfil === 'gerente' ? 'Gerente' : 'Vendedor')) + ' — filial ' + (localStorage.getItem('hs_filial') || '');
-  const mods = perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR;
+  document.getElementById('sub').textContent = 'Logado como ' + (localStorage.getItem('hs_nome') || (perfil === 'master' ? 'Master' : perfil === 'gerente' ? 'Gerente' : 'Vendedor')) + ' — filial ' + (localStorage.getItem('hs_filial') || '');
+  const mods = perfil === 'master' ? MODULOS_MASTER : (perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR);
   carregarNotificacoes();
   document.getElementById('modulos').innerHTML = mods.map(m =>
     '<a class="tile" href="' + m[2] + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
