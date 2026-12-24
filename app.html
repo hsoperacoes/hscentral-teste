@@ -98,7 +98,7 @@ button.sec{background:#334155}
     </div>
 
     <div class="grid" id="modulos"></div>
-    <button class="sec" id="btnSair">Sair</button>
+    <button class="sec" id="btnSair">Sair</button>    <p style="text-align:center;opacity:.65;font-size:12px;margin-top:10px">Versão 25 — badge no ícone do app</p>
   </section>
 </div>
 
@@ -190,7 +190,7 @@ function mostrarHome() {
   const mods = perfil === 'master' ? MODULOS_MASTER : (perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR);
   carregarNotificacoes();
   document.getElementById('modulos').innerHTML = mods.map(m =>
-    '<a class="tile" href="' + m[2] + '&rev=24' + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
+    '<a class="tile" href="' + m[2] + '&rev=25' + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
 }
 
 const API_LOGIN = 'https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec';
