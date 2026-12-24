@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HS Central — App</title>
-<link rel="manifest" href="manifest.webmanifest?v=202612241350">
+<link rel="manifest" href="manifest.webmanifest?v=202612241739">
 <meta name="theme-color" content="#0f172a">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -98,7 +98,7 @@ button.sec{background:#334155}
     </div>
 
     <div class="grid" id="modulos"></div>
-    <button class="sec" id="btnSair">Sair</button>    <p style="text-align:center;opacity:.65;font-size:12px;margin-top:10px">Versão 25 — badge no ícone do app</p>
+    <button class="sec" id="btnSair">Sair</button>    <p style="text-align:center;opacity:.65;font-size:12px;margin-top:10px">Versão 26 — Sugestões filial automática (teste)</p>
   </section>
 </div>
 
@@ -190,7 +190,7 @@ function mostrarHome() {
   const mods = perfil === 'master' ? MODULOS_MASTER : (perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR);
   carregarNotificacoes();
   document.getElementById('modulos').innerHTML = mods.map(m =>
-    '<a class="tile" href="' + m[2] + '&rev=25' + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
+    '<a class="tile" href="' + m[2] + '&rev=26' + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
 }
 
 const API_LOGIN = 'https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec';
@@ -393,7 +393,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 25 — 24/12 badge no ícone do app';
+document.getElementById('versaoApp').textContent='Versão 26 — 24/12 Sugestões filial automática (teste)';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (appInstalado() && perfil) mostrarHome();
 </script>
