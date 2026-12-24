@@ -236,7 +236,7 @@
         FILIAIS = filiais || [];
         const sel=$('#g-filial'); sel.innerHTML='';
         FILIAIS.forEach(f=>{ const o=document.createElement('option'); o.value=f.codigo; o.textContent=f.razao; sel.appendChild(o) });
-const FILIAIS_PADRAO=['ARTUR MALHAS','FLORIANO JEANS E ACESSÓRIOS','JOTA MALHAS','MODA JEANS E ACESSÓRIOS','PONTO DA MALHA','DIVINA','ITAUNA'].map(r=>({codigo:r,razao:r})); if(!sel.options.length){FILIAIS=FILIAIS_PADRAO;FILIAIS.forEach(f=>{constextContent=f.razao;sel.appendChild(o)});}        // Entrada automática pelo login do aplicativo: sem escolher filial nem usuário
+const FILIAIS_PADRAO=['ARTUR MALHAS','FLORIANO JEANS E ACESSÓRIOS','JOTA MALHAS','MODA JEANS E ACESSÓRIOS','PONTO DA MALHA','DIVINA','ITAUNA'].map(r=>({codigo:r,razao:r})); if(!sel.options.length){FILIAIS=FILIAIS_PADRAO;FILIAIS.forEach(f=>{const o=document.createElement('option');o.value=f.codigo;o.textContent=f.razao;sel.appendChild(o)});}        // Entrada automática pelo login do aplicativo: sem escolher filial nem usuário
         
         var filialLogin=(localStorage.getItem('hs_filial')||'').toUpperCase();
         var nomeLogin=localStorage.getItem('hs_nome')||'';
