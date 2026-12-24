@@ -40,7 +40,7 @@
     select:focus,input:focus,textarea:focus{border-color:#37548a;box-shadow:0 0 0 3px rgba(67,176,255,.18)}
 
     .cards{display:grid;gap:16px;margin-top:10px}
-    @media(min-width:900px){ .cards{grid-template-columns:repeat(4,1fr)} }
+    @media(min-width:900px){ .cards{grid-template-columns:repeat(5,1fr)} }
     .card{background:var(--card);border:1px solid #1d2941;border-radius:var(--radius);
       padding:18px;box-shadow:var(--shadow);cursor:pointer;position:relative;overflow:hidden}
     .card:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(17,25,40,.35)}
@@ -102,7 +102,7 @@
     <section class="panel">
       <div class="cards">
         <div class="card" data-card="produto"><h3><i class="fa-solid fa-shirt"></i>Produto</h3></div>
-        <div class="card" data-card="ferramentas"><h3><i class="fa-solid fa-screwdriver-wrench"></i>Ferramentas</h3></div>
+        <div class="card" data-card="rh"><h3><i class="fa-solid fa-users"></i>Assuntos RH geral</h3></div><div class="card" data-card="financeiro"><h3><i class="fa-solid fa-money-bill-wave"></i>Assuntos financeiros geral</h3></div>
         <div class="card" data-card="geral"><h3><i class="fa-solid fa-lightbulb"></i>Geral</h3></div>
         <div class="card" data-card="manutencoes"><h3><i class="fa-solid fa-toolbox"></i>Manutenções</h3></div>
       </div>
@@ -136,22 +136,22 @@
         </div>
       </form>
 
-      <!-- FORM: Ferramentas -->
-      <form id="form-ferramentas" class="hidden" onsubmit="return enviar(event,'ferramentas')">
-        <h3 style="margin:16px 0 8px">Ferramentas</h3>
+      <!-- FORM: Assuntos RH geral -->
+      <form id="form-rh" class="hidden" onsubmit="return enviar(event,'rh')">
+        <h3 style="margin:16px 0 8px">Assuntos RH geral</h3>
         <div class="row cols-2">
           <div>
-            <label for="f-app">Ferramenta</label>
+            <label for="f-app">Assunto</label>
             <select id="f-app" required>
               <option value="" disabled selected>Selecione…</option>
-              <option>Academia Hering</option>
-              <option>Indeva</option>
-              <option>Otto</option>
+              <option>Folha de pagamento</option>
+              <option>Benefícios</option>
+              <option>Outros</option>
             </select>
           </div>
           <div>
             <label for="f-assunto">Assunto (opcional)</label>
-            <input id="f-assunto" type="text" placeholder="Ex.: erro no login / perda de acesso">
+            <input id="f-assunto" type="text" placeholder="Ex.: dúvida sobre holerite / férias">
           </div>
         </div>
         <label for="f-msg">Mensagem</label>
@@ -162,7 +162,7 @@
         </div>
       </form>
 
-      <!-- FORM: Geral -->
+      <!-- FORM: Assuntos financeiros geral --><form id="form-financeiro" class="hidden" onsubmit="return enviar(event,'financeiro')"><h3 style="margin:16px 0 8px">Assuntos financeiros geral</h3><label for="fin-assunto">Assunto (opcional)</label><input id="fin-assunto" type="text" placeholder="Ex.: reembolso / caixa / pagamento"><label for="fin-msg">Mensagem</label><textarea id="fin-msg" placeholder="Descreva sua dúvida, reclamação ou sugestão" required></textarea><div class="actions"><button class="btn btn-ghost" type="button" onclick="resetar()">Cancelar</button><button class="btn btn-primary" type="submit">Enviar</button></div></form><!-- FORM: Geral -->
       <form id="form-geral" class="hidden" onsubmit="return enviar(event,'geral')">
         <h3 style="margin:16px 0 8px">Geral</h3>
         <label for="g-msg">Mensagem</label>
@@ -292,7 +292,7 @@ L.on();
         show(document.getElementById('site'));
 
         document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
-          hide($('#form-produto')); hide($('#form-ferramentas')); hide($('#form-geral')); hide($('#form-manutencoes'));
+          hide($('#form-produto')); hide($('#form-rh')); hide($('#form-financeiro')); hide($('#form-geral')); hide($('#form-manutencoes'));
           show($('#form-'+c.dataset.card));
           window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
         });
@@ -300,16 +300,16 @@ L.on();
     }
 
     // ======== Envio ========
-    function resetar(){ hide($('#form-produto')); hide($('#form-ferramentas')); hide($('#form-geral')); hide($('#form-manutencoes')) }
+    function resetar(){ hide($('#form-produto')); hide($('#form-rh')); hide($('#form-financeiro')); hide($('#form-geral')); hide($('#form-manutencoes')) }
     async function enviar(ev,tipo){
       ev.preventDefault();
       const payload={ action:'submitRegistro', tipo, ...CONTEXTO };
       if(tipo==='produto'){
         payload.item=$('#p-item').value.trim(); payload.cor=$('#p-cor').value.trim();
         payload.tamanho=$('#p-tam').value.trim(); payload.mensagem=$('#p-msg').value.trim();
-      } else if(tipo==='ferramentas'){
+      } else if(tipo==='rh'){ payload.tipo='Assuntos RH geral'; payload.categoria='Assuntos RH geral';
         payload.subtipo=$('#f-app').value; payload.assunto=$('#f-assunto').value.trim(); payload.mensagem=$('#f-msg').value.trim();
-      } else if(tipo==='geral'){
+      } else if(tipo==='financeiro'){ payload.tipo='Assuntos financeiros geral'; payload.categoria='Assuntos financeiros geral'; payload.assunto=$('#fin-assunto').value.trim(); payload.mensagem=$('#fin-msg').value.trim(); } else if(tipo==='geral'){
         payload.mensagem=$('#g-msg').value.trim();
       } else if(tipo==='manutencoes'){
         payload.equipamento=$('#m-equip').value.trim();
