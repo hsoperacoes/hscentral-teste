@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HS Central — App</title>
-<link rel="manifest" href="manifest.webmanifest?v=202612241320">
+<link rel="manifest" href="manifest.webmanifest?v=202612241325">
 <meta name="theme-color" content="#0f172a">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -347,7 +347,7 @@ function formatarDetalhe(txt){
   return String(txt||'').replace(/\s*\(EAN[^)]*\)/gi,'').split('\n').map(linha=>{
     const m=linha.match(/^([A-Za-zÀ-ÿ_ ]+):\s*(.*)$/);
     if(!m) return linha;
-    const chave=m[1].trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'_');if(chave==='outro_motivo'&&(!m[2].trim()||m[2].trim()==='-'))return '';const MAPA={data_trabalho:'DATA DO TRABALHO',data_folga:'DATA DA FOLGA',funcionario:'FUNCIONÁRIO',filial:'FILIAL',motivo:'MOTIVO',outro_motivo:'OUTRO MOTIVO',data:'DATA',nome:'NOME',usuario:'USUÁRIO',perfil:'PERFIL',tipo:'TIPO',produto:'PRODUTO',quantidade:'QUANTIDADE',valor:'VALOR',fornecedor:'FORNECEDOR',numero:'NÚMERO',nota:'NOTA',status:'STATUS',observacao:'OBSERVAÇÃO',descricao:'DESCRIÇÃO'};const rotulo=MAPA[chave]||chave.replace(/_/g,' ').toUpperCase();
+    const chave=m[1].trim().replace(/([a-zà-ÿ])([A-ZÀ-Þ])/g,'$1_$2').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'_');if((chave==='outro_motivo'||chave==='outros_motivo')&&(!m[2].trim()||m[2].trim()==='-'))return '';const MAPA={data_trabalho:'DATA DO TRABALHO',data_folga:'DATA DA FOLGA',funcionario:'FUNCIONÁRIO',filial:'FILIAL',motivo:'MOTIVO',outro_motivo:'OUTRO MOTIVO',outros_motivo:'OUTRO MOTIVO',data:'DATA',nome:'NOME',usuario:'USUÁRIO',perfil:'PERFIL',tipo:'TIPO',produto:'PRODUTO',quantidade:'QUANTIDADE',valor:'VALOR',fornecedor:'FORNECEDOR',numero:'NÚMERO',nota:'NOTA',status:'STATUS',observacao:'OBSERVAÇÃO',descricao:'DESCRIÇÃO'};const rotulo=MAPA[chave]||chave.replace(/_/g,' ').toUpperCase();
     return '<b>'+rotulo+':</b> '+m[2];
   }).filter(Boolean).join('\n');
 }
@@ -393,7 +393,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 24/12 13:20';
+document.getElementById('versaoApp').textContent='Versão 24/12 13:25';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (appInstalado() && perfil) mostrarHome();
 </script>
