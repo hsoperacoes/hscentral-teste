@@ -206,6 +206,7 @@
     const L = {on:()=>document.getElementById('loading').classList.add('show'), off:()=>document.getElementById('loading').classList.remove('show')};
 
     let FILIAIS=[]; 
+    
     let CONTEXTO={codigo:'',razao:'',ident:false,funcionario:''};
 
     // ======== API helpers ========
@@ -235,21 +236,22 @@
         FILIAIS = filiais || [];
         const sel=$('#g-filial'); sel.innerHTML='';
         FILIAIS.forEach(f=>{ const o=document.createElement('option'); o.value=f.codigo; o.textContent=f.razao; sel.appendChild(o) });
-        await atualizarIdentGate();
-        // Entrada automática pelo login do aplicativo: sem escolher filial nem usuário
+const FILIAIS_PADRAO=['ARTUR MALHAS','FLORIANO JEANS E ACESSÓRIOS','JOTA MALHAS','MODA JEANS E ACESSÓRIOS','PONTO DA MALHA','DIVINA','ITAUNA'].map(r=>({codigo:r,razao:r})); if(!sel.options.length){FILIAIS=FILIAIS_PADRAO;FILIAIS.forEach(f=>{constextContent=f.razao;sel.appendChild(o)});}        // Entrada automática pelo login do aplicativo: sem escolher filial nem usuário
+        
         var filialLogin=(localStorage.getItem('hs_filial')||'').toUpperCase();
         var nomeLogin=localStorage.getItem('hs_nome')||'';
         if(filialLogin && filialLogin!=='TODAS' && filialLogin!=='TESTE'){
           for(var i=0;i<sel.options.length;i++){ if(sel.options[i].textContent.toUpperCase().indexOf(filialLogin)>-1){ sel.selectedIndex=i; break; } }
-          var radioSim=document.querySelector('input[name="g-ident"][value="sim"]'); if(radioSim) radioSim.checked=true;
+          if(!sel.value||sel.options[sel.selectedIndex].textContent.toUpperCase().indexOf(filialLogin)<0){var o2=document.createElement('option');o2.value=filialLogin;o2.textContent=filialLogin;sel.appendChild(o2);sel.value=filialLogin;} var radioSim=document.querySelector('input[name="g-ident"][value="sim"]'); if(radioSim) radioSim.checked=true; var radioSim=document.querySelector('input[name="g-ident"][value="sim"]'); if(radioSim) radioSim.checked=true;
           await atualizarIdentGate();
           var selFunc=$('#g-func');
           for(var j=0;j<selFunc.options.length;j++){ if(selFunc.options[j].textContent.toUpperCase()===nomeLogin.toUpperCase()){ selFunc.selectedIndex=j; break; } }
-          if(!selFunc.value && nomeLogin){ var o=document.createElement('option'); o.textContent=nomeLogin; o.value=nomeLogin; selFunc.appendChild(o); selFunc.value=nomeLogin; }
+await atualizarIdentGate();          if(!selFunc.value && nomeLogin){ var o=document.createElement('option'); o.textContent=nomeLogin; o.value=nomeLogin; selFunc.appendChild(o); selFunc.value=nomeLogin; }
           entrarPortal();
         }
         $('#g-filial').addEventListener('change', atualizarIdentGate);
         document.querySelectorAll('input[name="g-ident"]').forEach(r=>r.addEventListener('change', atualizarIdentGate));
+await atualizarIdentGate();
       }catch(err){
         alert('Erro ao carregar filiais: '+err.message);
       }finally{ L.off(); }
@@ -261,7 +263,7 @@
       const btn=$('#btn-entrar');
       btn.disabled=true;
       if(ident){
-        L.on();
+L.on();
         try{
           const list = await apiGet({fn:'getFuncionarios', codigo});
           const sel=$('#g-func'); sel.innerHTML='';
