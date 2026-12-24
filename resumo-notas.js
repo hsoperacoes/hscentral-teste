@@ -37,3 +37,6 @@ window.confirmarLeitura=async function(id,btn){var todas=(typeof notificacoes!==
 var v=$('versaoApp');if(v)v.textContent=VERSAO;
 if(podeVer()&&!home.classList.contains('hidden'))window.mostrarHome();
 })();
+// Correcao: carregar notificacoes com o token salvo e nao mostrar Resumo/Notas ao vendedor.
+window.carregarNotificacoes=async function(){var lista=document.getElementById('listaNotif');if(lista)lista.innerHTML='<p class="muted">Carregando...</p>';try{var r=await fetch(API_LOGIN,{method:'POST',body:JSON.stringify({action:'listarNotificacoes',token:localStorage.getItem('hs_token')})});var d=await r.json();if(d&&d.ok){notificacoes=d.notificacoes||[];renderNotificacoes();}else if(lista){lista.innerHTML='<p class="muted">N\u00e3o consegui carregar as notifica\u00e7\u00f5es agora.</p>';var m=document.getElementById('modulos');if(m){m.style.opacity='1';m.style.pointerEvents='auto';}}}catch(e){if(lista)lista.innerHTML='<p class="muted">N\u00e3o consegui carregar as notifica\u00e7\u00f5es agora.</p>';}};
+setInterval(function(){var l=document.getElementById('logadoComo');if(l&&/vendedor/i.test(l.textContent||'')){['tileResumo','tileNotas'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove();});}},800);
