@@ -29,7 +29,7 @@ self.addEventListener('notificationclick', (e) => {
 });
 
 // Service worker único: atualização + cache versionado
-const CACHE_NAME='hs-central-v29-202612241245';
-self.addEventListener('install',(e)=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>Promise.all(['./app.html','./resumo-notas.js?v=20261224-1245','./manifest.webmanifest','./logo.png'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(r.ok)return c.put(u,r);}).catch(()=>{})))).then(()=>self.skipWaiting()));});
+const CACHE_NAME='hs-central-v30-202612241255';
+self.addEventListener('install',(e)=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>Promise.all(['./app.html','./resumo-notas.js?v=20261224-1255','./manifest.webmanifest','./logo.png'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(r.ok)return c.put(u,r);}).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',(e)=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',(e)=>{if(e.request.method!=='GET')return;const url=new URL(e.request.url);if(url.origin!==self.location.origin)return;const codigo=e.request.mode==='navigate'||/\.(html|js|css|json|webmanifest)$/.test(url.pathname)||url.pathname.endsWith('/');e.respondWith(caches.match(e.request).then(cached=>{const rede=fetch(e.request,{cache:'no-store'}).then(r=>{if(r.ok){const copia=r.clone();caches.open(CACHE_NAME).then(c=>c.put(e.request,copia));}return r;}).catch(()=>cached);return codigo?rede:(cached||rede);}));});
