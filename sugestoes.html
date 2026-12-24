@@ -316,7 +316,7 @@ L.on();
         payload.manutencao=$('#m-tipo').value.trim();
         payload.observacoes=$('#m-obs').value.trim();
       }
-      try{ L.on(); await apiPost(payload); try{ await fetch('https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec',{method:'POST',body:JSON.stringify({action:'novaSugestao',dados:payload})}); }catch(e){} resetar(); ev.target.reset(); alert('Enviado!') }
+      try{ L.on(); const _r=await fetch('https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec',{method:'POST',body:JSON.stringify({action:'novaSugestao',dados:payload})}); const _t=await _r.text(); if(/erro/i.test(_t)) throw new Error(_t.slice(0,180)); resetar(); ev.target.reset(); alert('Enviado!') }
       catch(err){ alert('Erro: '+err.message) }
       finally{ L.off(); }
       return false;
