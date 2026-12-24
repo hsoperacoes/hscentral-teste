@@ -311,7 +311,7 @@ document.getElementById('btnNotif').onclick = async () => {
 
 let notificacoes = [];
 function escP(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));} function fmtP(v){const d=new Date(v);return isNaN(d)?escP(v):d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});} function cartaoP(titulo,icone,itens,vazio){return '<div class="card"><strong>'+icone+' '+titulo+' <span class="badge">'+itens.length+'</span></strong>'+(itens.length?'<div style="display:grid;gap:8px;margin-top:10px">'+itens.join('')+'</div>':'<p style="color:#94a3b8;font-size:14px;margin:8px 0 0">'+vazio+'</p>')+'</div>';} async function carregarPainel(){const el=document.getElementById('painelDia');if(!el)return;try{const r=await fetch(API_LOGIN,{method:'POST',body:JSON.stringify({action:'painelDia',token:localStorage.getItem('hs_token')})});const d=await r.json();if(!d.ok){el.innerHTML='';return;}const vend=d.perfil==='vendedor';let html='';if(!vend){const grupos={};(d.notas||[]).forEach(n=>{(grupos[n.filial||'Sem filial']=grupos[n.filial||'Sem filial']||[]).push(n);});const itensNotas=Object.keys(grupos).sort().map(f=>'<div><strong style="color:#93c5fd">'+escP(f)+'</strong>'+grupos[f].map(n=>'<div style="padding:8px 0;border-top:1px solid #1e293b">🧾 NF '+escP(n.numero||'')+' <small style="color:#94a3b8">…'+escP(String(n.chave||'').slice(-8))+'</small><br><small style="color:#cbd5e1">Recebido por '+escP(n.recebido_por||'-')+' • '+fmtP(n.recebido_em)+' • '+escP(n.filial||'')+'</small></div>').join('')+'</div>');html+=cartaoP('Notas a conferir','🧾',itensNotas,'Nenhuma nota aguardando conferência.');}html+=cartaoP(vend?'Minhas folgas':'Folgas de hoje e amanhã','📅',(d.folgas||[]).map(n=>'<div>'+escP(n.resumo||n.titulo||'')+'<br><small style="color:#94a3b8">'+fmtP(n.criado_em)+'</small></div>'),'Nenhuma folga hoje/amanhã.');html+=cartaoP(vend?'Minhas faltas':'Faltas da semana','🚫',(d.faltas||[]).map(n=>'<div>'+escP(n.resumo||n.titulo||'')+'<br><small style="color:#94a3b8">'+fmtP(n.criado_em)+'</small></div>'),'Nenhuma falta nesta semana.');html+=cartaoP(vend?'Minhas reservas':'Reservas vencendo','👕',(d.reservas||[]).map(x=>'<div>'+escP(x.pecas||'Reserva')+'<br><small style="color:#cbd5e1">'+escP(x.funcionario||'')+(x.cliente?' • '+escP(x.cliente):'')+(x.filial?' • '+escP(x.filial):'')+'</small><br><small style="color:#fbbf24">Vence '+fmtP(x.vence_em)+'</small></div>'),'Nenhuma reserva vencendo nas próximas 72h.');el.innerHTML=html;}catch(e){el.innerHTML='';}} async function carregarNotificacoes() { carregarPainel();
-  const lista = document.getElementById('listaNotif');
+  async function carregarNotificacoes(){carregarPainel(); const lista = document.getElementById('listaNotif');
   try {
     const r = await fetch(API_LOGIN, { method: 'POST', body: JSON.stringify({ action: 'listarNotificacoes', token: localStorage.getItem('hs_token') }) });
     const dados = await r.json();
@@ -393,7 +393,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 24/12 09:26';
+document.getElementById('versaoApp').textContent='Versão 24/12 09:41';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (appInstalado() && perfil) mostrarHome();
 </script>
