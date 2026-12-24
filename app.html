@@ -236,7 +236,7 @@ document.getElementById('btnTrocarSenha').onclick = async () => {
   }catch(e){erro.textContent='Não consegui falar com o servidor.';erro.classList.remove('hidden');}
 };
 document.getElementById('btnSair').onclick = async () => {
-  fetch(API_LOGIN, { method:'POST', body: JSON.stringify({action:'desregistrarDispositivo', token: localStorage.getItem('hs_token')}) }); } catch(e) {}
+  fetch(API_LOGIN, { method:'POST', body: JSON.stringify({action:'desregistrarDispositivo', token: localStorage.getItem('hs_token')}) }).catch(function(){});
   localStorage.removeItem('hs_push');
   ['hs_perfil','hs_token','hs_nome','hs_filial','hs_usuario'].forEach(k=>localStorage.removeItem(k));
   location.replace('app.html?v='+Date.now());
@@ -393,7 +393,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 24/12 09:45';
+document.getElementById('versaoApp').textContent='Versão 24/12 09:48';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (appInstalado() && perfil) mostrarHome();
 </script>
