@@ -1,4 +1,4 @@
-const CACHE_NAME='hs-central-v61-202612241816';
+const CACHE_NAME='hs-central-v62-202612241858';
 self.addEventListener('install',(e)=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>Promise.all(['./app.html','./resumo-notas.js?v=20261224-1816','./manifest.webmanifest','./logo.png'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(r.ok)return c.put(u,r);}).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',(e)=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('push',(e)=>{let data={title:'HS Central',body:'Você tem uma nova notificação.'};try{if(e.data)data=Object.assign(data,e.data.json());}catch(_){}e.waitUntil(self.registration.showNotification(data.title,{body:data.body,icon:'logo.png',badge:'logo.png',data:{url:data.url||'app.html'}}));});
