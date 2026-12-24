@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HS Central — App</title>
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=202612241220">
 <meta name="theme-color" content="#0f172a">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -36,7 +36,7 @@ button.sec{background:#334155}
 .notif .ponto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:6px}
 .modal.hidden{display:none !important}
 .modal{position:fixed;inset:0;background:rgba(2,6,23,.8);display:flex;align-items:flex-end;justify-content:center;z-index:50}
-.modal .folha{background:#1e293b;border:1px solid #334155;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;max-height:85vh;overflow:auto}
+.modal .folha{background:#1e293b;border:1px solid #334155;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:min(480px,100vw);max-height:88dvh;overflow-y:auto;overflow-x:hidden;box-sizing:border-box}
 .modal pre{white-space:pre-wrap;font-family:inherit;background:#0f172a;border-radius:12px;padding:14px;line-height:1.5}
 </style>
 </head>
@@ -243,7 +243,7 @@ document.getElementById('btnSair').onclick = async () => {
 };
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('firebase-messaging-sw.js',{updateViaCache:'none'}).catch(() => {});
+  navigator.serviceWorker.register('firebase-messaging-sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(() => {});let recarregouSW=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recarregouSW)return;recarregouSW=true;location.reload();});
 }
 
 const FIREBASE_CONFIG = {
