@@ -235,7 +235,7 @@ document.getElementById('btnTrocarSenha').onclick = async () => {
     else{erro.textContent=d.erro||'Não consegui trocar a senha.';erro.classList.remove('hidden');}
   }catch(e){erro.textContent='Não consegui falar com o servidor.';erro.classList.remove('hidden');}
 };
-document.getElementById('btnSair').onclick = async () => {
+document.getElementById('btnSair').onclick = async () => { atualizarBadgeApp(0);
   fetch(API_LOGIN, { method:'POST', body: JSON.stringify({action:'desregistrarDispositivo', token: localStorage.getItem('hs_token')}) }).catch(function(){});
   localStorage.removeItem('hs_push');
   ['hs_perfil','hs_token','hs_nome','hs_filial','hs_usuario'].forEach(k=>localStorage.removeItem(k));
@@ -311,7 +311,7 @@ document.getElementById('btnNotif').onclick = async () => {
 
 let notificacoes = [];
 function escP(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');} function itemP(x){if(typeof x==='string')return escP(x);var t=x.titulo||x.resumo||x.produto||x.peca||x.nome||'Item';var extra=[x.funcionario,x.filial,x.prazo||x.vencimento||x.vence_em||x.data].filter(Boolean).join(' - ');return escP(t)+(extra?'<br><small>'+escP(extra)+'</small>':'');} function cartaoP(titulo,lista,vazio){lista=lista||[];var corpo=lista.length?lista.map(function(x){return '<div class="notif">'+itemP(x)+'</div>';}).filter(Boolean).join(''):'<p style="color:#94a3b8;font-size:14px">'+vazio+'</p>';return '<div class="card"><strong>'+titulo+' <span class="badge">'+lista.length+'</span></strong>'+corpo+'</div>';} async function carregarPainel(){try{var r=await fetch(API_LOGIN,{method:'POST',body:JSON.stringify({action:'painelDia',token:localStorage.getItem('hs_token')})});var d=await r.json();if(!d.ok)return;var h='';if(perfil!=='vendedor'){var notas=d.notas||[];var ult='';var corpo=notas.length?notas.map(function(n){var cab='';if(n.filial!==ult){ult=n.filial;cab='<div style="margin:8px 0 4px;color:#93c5fd;font-weight:700">'+escP(n.filial||'Sem filial')+'</div>';}return cab+'<div class="notif"><b>NF '+escP(n.numero)+'</b> <small>...'+escP(String(n.chave).slice(-8))+'</small><br><small>Chegou '+escP(n.recebido_por)+' em '+escP(n.recebido_em)+'</small></div>';}).filter(Boolean).join(''):'<p style="color:#94a3b8;font-size:14px">Nenhuma nota aguardando conferência.</p>';h+='<div class="card"><strong>Notas a conferir <span class="badge">'+notas.length+'</span></strong>'+corpo+'</div>';}h+=cartaoP(perfil==='vendedor'?'Minhas folgas':'Folgas de hoje e amanhã',d.folgas,'Nenhuma folga para hoje ou amanhã.');h+=cartaoP(perfil==='vendedor'?'Minhas faltas':'Faltas da semana',d.faltas,'Nenhuma falta registrada na semana.');h+=cartaoP(perfil==='vendedor'?'Minhas reservas':'Reservas vencendo',d.reservas,'Nenhuma reserva vencendo.');document.getElementById('painelDia').innerHTML=h;}catch(e){}}
-  async function carregarNotificacoes(){carregarPainel(); const lista = document.getElementById('listaNotif');
+  function atualizarBadgeApp(n){try{if(!('setAppBadge' in navigator))return;const q=Number(n)||0;const p=q>0?navigator.setAppBadge(q):(navigator.clearAppBadge?navigator.clearAppBadge():navigator.setAppBadge(0));if(p&&p.catch)p.catch(()=>{});}catch(e){}} async function carregarNotificacoes(){carregarPainel(); const lista = document.getElementById('listaNotif');
   try {
     const r = await fetch(API_LOGIN, { method: 'POST', body: JSON.stringify({ action: 'listarNotificacoes', token: localStorage.getItem('hs_token') }) });
     const dados = await r.json();
@@ -321,7 +321,7 @@ function escP(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,
     const badge = document.getElementById('qtdNotif');
     badge.textContent = naoLidas;
     badge.classList.toggle('hidden', naoLidas === 0);
-    if (navigator.setAppBadge) { naoLidas ? navigator.setAppBadge(naoLidas) : navigator.clearAppBadge(); }
+    atualizarBadgeApp(naoLidas);
     renderNotificacoes();
   } catch (e) {
     lista.innerHTML = '<p style="color:#94a3b8">Não consegui carregar as notificações agora.</p>';
@@ -334,7 +334,7 @@ function renderNotificacoes(){
   const naoLidas=notificacoes.filter(n=>!n.lida).length;
   const badge=document.getElementById('qtdNotif');
   badge.textContent=naoLidas; badge.classList.toggle('hidden',naoLidas===0);
-  if(navigator.setAppBadge){naoLidas?navigator.setAppBadge(naoLidas):navigator.clearAppBadge();}
+  atualizarBadgeApp(naoLidas);
   const visiveis=mostrarTodasNotif?notificacoes:notificacoes.slice(0,3);
   let html=visiveis.length?visiveis.map((n)=>{const i=notificacoes.indexOf(n);return '<div class="notif'+(n.lida?'':' nao-lida')+'" onclick="abrirNotificacao('+i+')">'+(n.lida?'':'<span class="ponto"></span>')+'<b>'+n.titulo+'</b><br>'+n.resumo+'<br><small>'+new Date(n.criado_em).toLocaleString('pt-BR')+' — toque para ver os detalhes</small></div>';}).filter(Boolean).join(''):'<p style="color:#94a3b8;font-size:14px">Nenhuma notificação por aqui.</p>';
   if(!mostrarTodasNotif&&notificacoes.length>3){const rest=notificacoes.slice(3).filter(n=>!n.lida).length;html+='<button class="sec" onclick="mostrarTodasNotif=true;renderNotificacoes()">Mostrar mais'+(rest?' ('+rest+' não lida'+(rest>1?'s':'')+')':'')+'</button>';}
@@ -393,7 +393,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 24/12 13:50';
+document.getElementById('versaoApp').textContent='Versão 25 — 24/12 badge no ícone do app';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (appInstalado() && perfil) mostrarHome();
 </script>
