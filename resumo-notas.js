@@ -1,7 +1,7 @@
-// HS Central TESTE - Resumo/Notas em abas proprias, cartoes clicaveis, notificacoes sem travar o menu. Versao 24/12 13:25
+// HS Central TESTE - Resumo/Notas em abas proprias, cartoes clicaveis, notificacoes sem travar o menu. Versao 24/12 13:44
 (function(){
 'use strict';
-var VERSAO='Vers\u00e3o 24/12 13:25';
+var VERSAO='Vers\u00e3o 24/12 13:44';
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function perfilSeguro(){try{if(typeof perfil!=='undefined'&&perfil)return perfil;}catch(e){}try{return localStorage.getItem('hs_perfil')||'';}catch(e){return '';}}
@@ -40,3 +40,35 @@ if(podeVer()&&!home.classList.contains('hidden'))window.mostrarHome();
 // Correcao: carregar notificacoes com o token salvo e nao mostrar Resumo/Notas ao vendedor.
 window.carregarNotificacoes=async function(){var lista=document.getElementById('listaNotif');if(lista&&!(typeof notificacoes!=='undefined'&&notificacoes&&notificacoes.length))lista.innerHTML='<p class="muted">Carregando...</p>';if(typeof notificacoes!=='undefined'&&notificacoes&&notificacoes.length)renderNotificacoes();try{var d=await window.chamarCache('listarNotificacoes');if(d&&d.ok){notificacoes=d.notificacoes||[];renderNotificacoes();}else if(lista){lista.innerHTML='<p class="muted">N\u00e3o consegui carregar as notifica\u00e7\u00f5es agora.</p>';var m=document.getElementById('modulos');if(m){m.style.opacity='1';m.style.pointerEvents='auto';}}}catch(e){if(lista)lista.innerHTML='<p class="muted">N\u00e3o consegui carregar as notifica\u00e7\u00f5es agora.</p>';}};
 setInterval(function(){var l=document.getElementById('logadoComo');if(l&&/vendedor/i.test(l.textContent||'')){['tileResumo','tileNotas'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove();});}},800);
+
+// 24/12 13:44 - Alertas automaticos (24h/senhas): formato limpo e confirmacao estavel.
+// O backend recria esses alertas a cada listarNotificacoes (novo id/horario), entao
+// confirmar nunca persistia e o menu travava de novo a cada atualizacao. Aqui a
+// confirmacao fica salva neste aparelho por pessoa+filial (sem a contagem): se so
+// a contagem mudar, nao trava de novo; se entrar pessoa nova, o alerta volta uma vez.
+(function(){
+var v=document.getElementById('versaoApp');if(v)v.textContent='Versão 24/12 13:44';
+function esc2(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function ehAlerta(n){return /não lidas há mais de 24h|senhas ainda não trocadas/i.test((n&&n.titulo)||'');}
+function pessoas(n){var out=[];String((n&&n.detalhe)||'').split('\n').forEach(function(l){var m=l.trim().match(/^(.+?)(?:\s*\([^)]*\))?\s*[—-]\s*filial\s+([^:]+?)(?::\s*(\d+).*?)?$/i);if(m)out.push({nome:m[1].trim(),filial:m[2].trim(),qtd:m[3]||''});});return out;}
+function chave(n){var u=document.getElementById('logadoComo');return 'hs_alerta_ok_'+((u&&u.textContent)||'')+'_'+((n&&n.titulo)||'');}
+function salvas(n){try{return JSON.parse(localStorage.getItem(chave(n))||'[]');}catch(e){return[];}}
+function jaConfirmado(n){var p=pessoas(n);if(!p.length)return false;var s=salvas(n);return p.every(function(x){return s.indexOf(x.nome+'|'+x.filial)>=0;});}
+function registrar(n){var s=salvas(n);pessoas(n).forEach(function(x){var k=x.nome+'|'+x.filial;if(s.indexOf(k)<0)s.push(k);});try{localStorage.setItem(chave(n),JSON.stringify(s));}catch(e){}}
+function detalheLimpo(n){if(!ehAlerta(n))return '<div style="margin-top:6px;white-space:pre-wrap">'+esc2(n.detalhe||'')+'</div>';var p=pessoas(n);var h='';if(/24h/i.test(n.titulo))h='<div class="muted" style="margin:6px 0 12px">'+p.length+' pessoa(s) com notificações não lidas há mais de 24h</div>';else{var m=String(n.detalhe||'').match(/(\d+)\s*usuário/);h='<div class="muted" style="margin:6px 0 12px">'+(m?m[1]:p.length)+' pessoa(s) com a senha ainda não trocada</div>';}h+='<div style="max-height:260px;overflow:auto">'+p.map(function(x){return '<div style="margin:0 0 16px"><strong>'+esc2(x.nome.toUpperCase())+' — '+esc2(x.filial.toUpperCase())+'</strong>'+(x.qtd?'<div class="muted">'+esc2(x.qtd)+' não lidas há mais de 24h</div>':'')+'</div>';}).join('')+'</div>';return h;}
+var mostrarLidas2=false,mostrarTodas2=false;
+window.alternarLidas=function(){mostrarLidas2=!mostrarLidas2;window.renderNotificacoes();};
+window.alternarTodasNotif=function(){mostrarTodas2=!mostrarTodas2;window.renderNotificacoes();};
+var marcarOriginal=window.marcarLida;
+window.marcarLida=function(id,btn){try{var n=(typeof notificacoes!=='undefined'?notificacoes:[]).filter(function(x){return String(x.id)===String(id);})[0];if(n&&ehAlerta(n))registrar(n);}catch(e){}if(marcarOriginal)return marcarOriginal(id,btn);};
+function cartao(n,comBotao){var h='<div style="background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:0 0 12px"><strong>'+esc2(n.titulo||'Notificação')+'</strong>'+(n.filial?' <span class="muted">· '+esc2(n.filial)+'</span>':'')+detalheLimpo(n);if(n.criadoEm)h+='<div class="muted" style="font-size:12px;margin-top:4px">'+esc2(new Date(n.criadoEm).toLocaleString('pt-BR'))+'</div>';if(comBotao)h+='<button type="button" class="btn" style="width:100%;margin-top:12px" onclick="marcarLida(\''+esc2(n.id)+'\',this)">Confirmar leitura</button>';return h+'</div>';}
+window.renderNotificacoes=function(){var lista=document.getElementById('listaNotif');if(!lista)return;var todas=(typeof notificacoes!=='undefined'&&Array.isArray(notificacoes))?notificacoes:[];todas.forEach(function(n){if(!n.lida&&ehAlerta(n)&&jaConfirmado(n))n.lida=true;});var naoLidas=todas.filter(function(n){return !n.lida;});var lidas=todas.filter(function(n){return n.lida;});var visiveis=mostrarTodas2?naoLidas:naoLidas.slice(0,3);var h='';if(naoLidas.length)h+='<p class="muted">Confirme a leitura para liberar o menu.</p>'+visiveis.map(function(n){return cartao(n,true);}).join('')+(naoLidas.length>3?'<button type="button" class="btn secundario" style="width:100%;margin:0 0 12px" onclick="alternarTodasNotif()">'+(mostrarTodas2?'Ocultar':'Mostrar mais ('+(naoLidas.length-3)+')')+'</button>':'');else h+='<p class="muted">Nenhuma notificação nova.</p>';if(lidas.length)h+='<button type="button" class="btn secundario" style="width:100%" onclick="alternarLidas()">'+(mostrarLidas2?'Ocultar lidas':'Ver lidas ('+lidas.length+')')+'</button>'+(mostrarLidas2?'<div style="margin-top:12px">'+lidas.map(function(n){return cartao(n,false);}).join('')+'</div>':'');lista.innerHTML=h;var badge=document.getElementById('badgeNotif');if(badge){badge.textContent=naoLidas.length?naoLidas.length+' nova(s)':'';badge.style.display=naoLidas.length?'':'none';}document.querySelectorAll('#home .tile,#home .menu a,#home a.tile').forEach(function(a){a.style.opacity=naoLidas.length?'.45':'';a.style.pointerEvents=naoLidas.length?'none':'';});};
+// Resumo/Notas pre-carregados: abrir mostra na hora, sem recarregar nem piscar versao antiga.
+var preCarregado=false;
+function tela(id,sim){var el=document.getElementById(id);if(el){el.classList.toggle('hidden',!sim);el.hidden=!sim;}}
+function pronto(id){var el=document.getElementById(id);return el&&el.children.length&&!/Carregando/.test(el.textContent);}
+var abrirResumoOriginal=window.abrirResumo,abrirNotasOriginal=window.abrirNotas;
+window.abrirResumo=function(){if(pronto('painelDia')){tela('home',false);tela('notasTela',false);tela('resumoTela',true);window.scrollTo(0,0);return;}if(abrirResumoOriginal)abrirResumoOriginal();};
+window.abrirNotas=function(){if(pronto('notasTelaConteudo')){tela('home',false);tela('resumoTela',false);tela('notasTela',true);window.scrollTo(0,0);return;}if(abrirNotasOriginal)abrirNotasOriginal();};
+setInterval(function(){var painel=document.getElementById('painelDia'),destino=document.getElementById('resumoTelaConteudo');if(painel&&destino&&painel.parentNode!==destino)destino.appendChild(painel);if(painel)painel.style.display='';var home=document.getElementById('home');var logado=document.getElementById('logadoComo');if(preCarregado||!home||home.classList.contains('hidden')||!logado||!/Will|master|gerente/i.test(logado.textContent||''))return;preCarregado=true;try{if(window.carregarPainel)window.carregarPainel();}catch(e){}try{if(window.carregarNotas)window.carregarNotas();}catch(e){}},400);
+})();
