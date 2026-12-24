@@ -190,7 +190,7 @@ function mostrarHome() {
   const mods = perfil === 'master' ? MODULOS_MASTER : (perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR);
   carregarNotificacoes();
   document.getElementById('modulos').innerHTML = mods.map(m =>
-    '<a class="tile" href="' + m[2] + '&rev=26' + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
+    '<a class="tile" href="' + m[2] + '&rev=27' + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
 }
 
 const API_LOGIN = 'https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec';
@@ -399,4 +399,4 @@ if (appInstalado() && perfil) mostrarHome();
 </script>
 </body>
 </html>
-<script src="resumo-notas.js?v=20261224-1350"></script>
+<script src="resumo-notas.js?v=20261224-1816"></script>
