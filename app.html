@@ -177,7 +177,7 @@ function mostrarHome() {
   document.getElementById('login').classList.add('hidden');
   if(!dadosCarregados){dadosCarregados=true;var ult=+localStorage.getItem('hs_dados_em')||0;carregarDadosIniciais();}
   if(!muralVerificado){muralVerificado=true;verificarMural();}
-  if ((typeof Notification==='undefined'||Notification.permission!=='granted') && localStorage.getItem('hs_push')!=='ok') {
+  if ((typeof Notification==='undefined'||Notification.permission!=='granted') && localStorage.getItem('hs_push')!=='ok' && location.search.indexOf('teste=1')<0) {
     document.getElementById('ativarNotif').classList.remove('hidden');
     document.getElementById('home').classList.add('hidden');
     document.getElementById('login').classList.add('hidden');
@@ -393,7 +393,7 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 24/12 10:03';
+document.getElementById('versaoApp').textContent='Versão 24/12 10:05';
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (appInstalado() && perfil) mostrarHome();
 </script>
