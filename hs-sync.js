@@ -47,7 +47,7 @@
       return resp;
     });
     pendentes[chaveReq] = p;
-    p.then(function (r) { recentes[chaveReq] = { em: Date.now(), resp: r.clone() }; delete pendentes[chaveReq]; }, function () { delete pendentes[chaveReq]; });
+    p.then(function (r) { if (colecao) recentes[chaveReq] = { em: Date.now(), resp: r.clone() }; delete pendentes[chaveReq]; }, function () { delete pendentes[chaveReq]; });
     return p.then(function (r) { return r.clone(); });
   }
 
@@ -60,7 +60,7 @@
     if (acao === 'sincronizar') return buscarRede(url, opts, null);
     var colecao = acao && LEITURAS[acao];
     if (!colecao) {
-      var p = buscarRede(url, opts, null);
+      recentes = {}; var p = buscarRede(url, opts, null);
       if (acao && acao !== 'login') p.then(function (r) { r.clone().json().then(function (d) { if (d && d.ok) PRINCIPAIS.forEach(function (c) { marcarDesatualizado(c); }); }).catch(function () {}); }).catch(function () {});
       if (acao === 'login') p.then(function (r) { r.clone().json().then(function (d) { if (d && d.ok) { var antes = localStorage.getItem('hs_sync_usuario'); if (antes && d.usuario && antes !== d.usuario) limparTudo(); if (d.usuario) localStorage.setItem('hs_sync_usuario', d.usuario); setTimeout(function () { carregarTudo(); }, 300); } }).catch(function () {}); }).catch(function () {});
       return p;
