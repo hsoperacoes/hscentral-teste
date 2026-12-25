@@ -244,7 +244,7 @@ document.getElementById('btnSair').onclick = async () => { atualizarBadgeApp(0);
 };
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('firebase-messaging-sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(() => {});let recarregouSW=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recarregouSW)return;recarregouSW=true;location.reload();});
+  window.HS_REGISTRAR_SW().then(r=>r.update()).catch(() => {});let recarregouSW=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recarregouSW)return;recarregouSW=true;location.reload();});
 }
 
 const FIREBASE_CONFIG = {
@@ -285,7 +285,7 @@ document.getElementById('btnNotif').onclick = async () => {
   st.textContent = 'Registrando este celular...';
   try {
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js',{updateViaCache:'none'});
+    const reg = await window.HS_REGISTRAR_SW();
     const messaging = firebase.messaging();
     const fcmToken = await messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
     if (!fcmToken) { st.textContent = 'Não consegui registrar este celular. Tenta de novo.'; return; }

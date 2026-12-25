@@ -1,7 +1,7 @@
 // HS Central TESTE - Resumo/Notas em abas proprias, cartoes clicaveis, notificacoes sem travar o menu. Versao 24/12 13:50
 (function(){
 'use strict';
-var VERSAO='Vers\u00e3o 28 \u2014 24/12 18:55 (teste)';
+var VERSAO=window.HS_VERSAO_ROTULO;
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function perfilSeguro(){try{if(typeof perfil!=='undefined'&&perfil)return perfil;}catch(e){}try{return localStorage.getItem('hs_perfil')||'';}catch(e){return '';}}

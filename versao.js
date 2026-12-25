@@ -31,10 +31,10 @@
     if (window.caches) caches.keys().then(function (ks) { el.textContent = base + ' · cache ' + (ks.join(',') || 'nenhum'); }).catch(function () {});
   }
 
-  var recarregou = false;
+  var recarregou = false, registroPromise = null;
   function registrarSW() {
     if (!('serviceWorker' in navigator)) return Promise.resolve(null);
-    var tinhaControlador = !!navigator.serviceWorker.controller;
+    if (registroPromise) return registroPromise; var tinhaControlador = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       diagnostico();
       if (tinhaControlador && !recarregou) { recarregou = true; location.reload(); }
@@ -44,12 +44,13 @@
       if (d.tipo === 'hs-sw-versao') diagnostico();
       if (d.tipo === 'hs-colecao-desatualizada' && window.HS_SYNC) HS_SYNC.marcarDesatualizado(d.colecao, d.versao);
     });
-    return navigator.serviceWorker.getRegistrations().then(function (regs) {
+    registroPromise = navigator.serviceWorker.getRegistrations().then(function (regs) {
       /* Um so SW: firebase-messaging-sw.js (mantem push). sw.js antigo e desregistrado; na transicao ele importa o mesmo arquivo. */
       return Promise.all(regs.filter(function (r) { return /\/sw\.js$/.test((r.active || r.waiting || r.installing || {}).scriptURL || ''); }).map(function (r) { return r.unregister(); }));
     }).catch(function () {}).then(function () {
       return navigator.serviceWorker.register('firebase-messaging-sw.js?v=' + VERSAO, { scope: './', updateViaCache: 'none' });
     }).then(function (reg) { if (reg && reg.update) reg.update().catch(function () {}); diagnostico(); return reg; }).catch(function () { return null; });
+    return registroPromise;
   }
 
   window.HS_APLICAR_VERSAO = aplicarRotulos;
