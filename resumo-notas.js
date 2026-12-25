@@ -47,7 +47,7 @@ setInterval(function(){var l=document.getElementById('sub');if(l&&/vendedor/i.te
 // confirmacao fica salva neste aparelho por pessoa+filial (sem a contagem): se so
 // a contagem mudar, nao trava de novo; se entrar pessoa nova, o alerta volta uma vez.
 (function(){
-var v=document.getElementById('versaoApp');if(v)v.textContent='Versão 28 — 24/12 18:55 (teste)';
+var v=document.getElementById('versaoApp');if(v)v.textContent=window.HS_VERSAO_ROTULO;
 function esc2(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function ehAlerta(n){return /não lidas há mais de 24h|senhas ainda não trocadas/i.test((n&&n.titulo)||'');}
 function pessoas(n){var out=[];String((n&&n.detalhe)||'').split('\n').forEach(function(l){var m=l.trim().match(/^(.+?)(?:\s*\([^)]*\))?\s*[—-]\s*filial\s+([^:]+?)(?::\s*(\d+).*?)?$/i);if(m)out.push({nome:m[1].trim(),filial:m[2].trim(),qtd:m[3]||''});});return out;}

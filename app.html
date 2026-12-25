@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HS Central — App</title>
-<link rel="manifest" href="manifest.webmanifest?v=202612241739">
+<link rel="manifest" href="manifest.webmanifest?v=20261225-1">
 <meta name="theme-color" content="#0f172a">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -39,6 +39,7 @@ button.sec{background:#334155}
 .modal .folha{background:#1e293b;border:1px solid #334155;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:min(480px,100vw);max-height:88dvh;overflow-y:auto;overflow-x:hidden;box-sizing:border-box}
 .modal pre{white-space:pre-wrap;font-family:inherit;background:#0f172a;border-radius:12px;padding:14px;line-height:1.5}
 </style>
+<script src="versao.js?v=20261225-1"></script><script src="hs-sync.js?v=20261225-1"></script>
 </head>
 <body>
 <div id="hsLoading" style="position:fixed;inset:0;z-index:9998;background:#0f172a;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px"><img src="logo.png" style="width:72px;height:72px;border-radius:18px"><strong style="color:#e2e8f0;font-size:18px">Carregando HS Central...</strong><span style="color:#94a3b8;font-size:14px">Preparando códigos e funcionários</span></div>
@@ -98,7 +99,7 @@ button.sec{background:#334155}
     </div>
 
     <div class="grid" id="modulos"></div>
-    <button class="sec" id="btnSair">Sair</button>    <p style="text-align:center;opacity:.65;font-size:12px;margin-top:10px">Versão 28 — 24/12 18:55 (teste)</p>
+    <button class="sec" id="btnSair">Sair</button>    <p style="text-align:center;opacity:.65;font-size:12px;margin-top:10px" data-hs-versao>Versão 29 — 25/12 (teste)</p>
   </section>
 </div>
 
@@ -110,20 +111,20 @@ button.sec{background:#334155}
 </div></div>
 <script>
 const MODULOS_GERENTE = [
-  ['fa-calendar-days','Folgas','folgas.html?v=1551'],
-  ['fa-user-xmark','Falta','falta.html?v=1551'],
-  ['fa-shirt','Reserva de Peças','reserva.html?v=1551'],
-  ['fa-file-invoice','Conferência de NF','conf.html?v=1551'],
-  ['fa-boxes-stacked','Recebimento de NF','nf.html?v=1551'],
-  ['fa-arrow-right-arrow-left','Transferência','transferencia.html?v=1551'],
-  ['fa-bag-shopping','Contagem de Sacola','sacola.html?v=1551'],
-  ['fa-comment-dots','Sugestões','sugestoes.html?v=1551']
+  ['fa-calendar-days','Folgas','folgas.html?v=20261225-1'],
+  ['fa-user-xmark','Falta','falta.html?v=20261225-1'],
+  ['fa-shirt','Reserva de Peças','reserva.html?v=20261225-1'],
+  ['fa-file-invoice','Conferência de NF','conf.html?v=20261225-1'],
+  ['fa-boxes-stacked','Recebimento de NF','nf.html?v=20261225-1'],
+  ['fa-arrow-right-arrow-left','Transferência','transferencia.html?v=20261225-1'],
+  ['fa-bag-shopping','Contagem de Sacola','sacola.html?v=20261225-1'],
+  ['fa-comment-dots','Sugestões','sugestoes.html?v=20261225-1']
 ];
-const MODULOS_MASTER = MODULOS_GERENTE.concat([['fa-thumbtack','Mural','mural.html?v=1551']]);
+const MODULOS_MASTER = MODULOS_GERENTE.concat([['fa-thumbtack','Mural','mural.html?v=20261225-1']]);
 const MODULOS_VENDEDOR = [
-  ['fa-shirt','Reserva de Peças','reserva.html?v=1551'],
+  ['fa-shirt','Reserva de Peças','reserva.html?v=20261225-1'],
   
-  ['fa-comment-dots','Sugestões','sugestoes.html?v=1551']
+  ['fa-comment-dots','Sugestões','sugestoes.html?v=20261225-1']
 ];
 
 let perfil = localStorage.getItem('hs_perfil') || '';
@@ -190,7 +191,7 @@ function mostrarHome() {
   const mods = perfil === 'master' ? MODULOS_MASTER : (perfil === 'gerente' ? MODULOS_GERENTE : MODULOS_VENDEDOR);
   carregarNotificacoes();
   document.getElementById('modulos').innerHTML = mods.map(m =>
-    '<a class="tile" href="' + m[2] + '&rev=27' + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
+    '<a class="tile" href="' + m[2] + '?v=' + window.HS_VERSAO + '"><i class="fa-solid ' + m[0] + '"></i>' + m[1] + '</a>').join('');
 }
 
 const API_LOGIN = 'https://script.google.com/macros/s/AKfycbzMzHA8xwxVMJvy9GRsXX38HfIZf_UwFQ4CvchcIDG9SlmTdoIMbJ6s_YlI4jsAEvWO/exec';
@@ -393,10 +394,10 @@ document.getElementById('btnInstalar').onclick = async () => {
 window.addEventListener('appinstalled', () => location.reload());
 verificarInstalacao();
 // Pré-carrega o catálogo de peças ao abrir o app: Reserva e Conferência já encontram os códigos prontos
-document.getElementById('versaoApp').textContent='Versão 28 — 24/12 18:55 (teste)';
+document.getElementById('versaoApp').textContent=window.HS_VERSAO_ROTULO;
 document.getElementById('usuario').value=''; document.getElementById('senha').value='';
 if (appInstalado() && perfil) mostrarHome();
 </script>
 </body>
 </html>
-<script src="resumo-notas.js?v=20261224-1855"></script>
+<script src="resumo-notas.js?v=20261225-1"></script>
