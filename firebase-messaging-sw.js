@@ -33,7 +33,7 @@ self.addEventListener('notificationclick', (e) => {
    HS_VERSAO igual a versao.js. Precache exato com ?v= e cache:'reload',
    sem ignoreSearch em JS/CSS: fecha a causa do Resumo antigo (dois caches
    com ignoreSearch serviam resumo-notas.js velho apesar da query nova). */
-var HS_VERSAO = '20261225-1';
+var HS_VERSAO = '20261225-2';
 var CACHE = 'hscentral-teste-' + HS_VERSAO;
 var ARQUIVOS = ['app.html','index.html','conf.html','divergencia.html','divergencia2.html','falta.html','folgas.html','gerador.html','mural.html','nf.html','reserva.html','sacola.html','sugestoes.html','transferencia.html','app.css','style.css','versao.js','hs-sync.js','resumo-notas.js','trava-envio.js','script_nf.js','script_corrigido.js','manifest.webmanifest'];
 var ESTATICOS = ['icon-192.png','icon-512.png','logo.png','som-notificacao.wav'];
@@ -44,6 +44,6 @@ self.addEventListener('message', function (ev) { var d = ev.data || {}; if (d.ti
 self.addEventListener('fetch', function (ev) { var req = ev.request; if (req.method !== 'GET') return; var url; try { url = new URL(req.url); } catch (e) { return; } if (url.origin !== self.location.origin) return; if (/firebase-messaging-sw\.js$|\/sw\.js$/.test(url.pathname)) return; if (req.mode === 'navigate') { ev.respondWith(fetch(req).then(function (resp) { var copia = resp.clone(); caches.open(CACHE).then(function (c) { c.put(req, copia); }); return resp; }).catch(function () { return caches.match(req).then(function (r) { return r || caches.match('app.html?v=' + HS_VERSAO); }); })); return; } var ehCodigo = /\.(js|css)$/.test(url.pathname); ev.respondWith(caches.match(req).then(function (salvo) { var rede = fetch(req).then(function (resp) { if (resp && resp.ok && (!ehCodigo || url.searchParams.get('v') === HS_VERSAO)) { var copia = resp.clone(); caches.open(CACHE).then(function (c) { c.put(req, copia); }); } return resp; }).catch(function () { return salvo; }); return salvo || rede; })); });
 
 const CACHE_NAME='hs-central-v30-202612241255';
-self.addEventListener('install',(e)=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>Promise.all(['./app.html','./resumo-notas.js?v=20261225-1','./manifest.webmanifest','./logo.png'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(r.ok)return c.put(u,r);}).catch(()=>{})))).then(()=>self.skipWaiting()));});
+self.addEventListener('install',(e)=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>Promise.all(['./app.html','./resumo-notas.js?v=20261225-2','./manifest.webmanifest','./logo.png'].map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(r.ok)return c.put(u,r);}).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',(e)=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',(e)=>{if(e.request.method!=='GET')return;const url=new URL(e.request.url);if(url.origin!==self.location.origin)return;const codigo=e.request.mode==='navigate'||/\.(html|js|css|json|webmanifest)$/.test(url.pathname)||url.pathname.endsWith('/');e.respondWith(caches.match(e.request).then(cached=>{const rede=fetch(e.request,{cache:'no-store'}).then(r=>{if(r.ok){const copia=r.clone();caches.open(CACHE_NAME).then(c=>c.put(e.request,copia));}return r;}).catch(()=>cached);return codigo?rede:(cached||rede);}));});

@@ -2,14 +2,15 @@
 (function () {
   'use strict';
   if (window.HS_VERSAO) return;
-  var VERSAO = '20261225-1';
-  var ROTULO = 'Versão 29 — 25/12 (teste)';
+  var VERSAO = '20261225-2';
+  var ROTULO = 'Versão 30 — 25/12 (teste)';
   window.HS_VERSAO = VERSAO;
   window.HS_VERSAO_ROTULO = ROTULO;
   window.HS_CACHE_NOME = 'hscentral-teste-' + VERSAO;
 
+  window.hsTextoNotif = function (n, texto) { var t = String(texto || ''); var m = t.match(/^Ol[aá], +([^.!]+)[.!] +/i); if (!m) return t; var u = {}; try { u = JSON.parse(localStorage.getItem('hs_usuario') || '{}') || {}; } catch (e) {} var destino = String((n && (n.destinatario || n.usuario)) || ''); var meuNome = String(u.nome || '').trim().toLowerCase(); var saudado = m[1].trim().toLowerCase(); var paraMim = destino ? destino === u.usuario : (meuNome && (saudado === meuNome || meuNome.indexOf(saudado) === 0)); return paraMim ? t : t.slice(m[0].length); };
   function aplicarRotulos() {
-    document.querySelectorAll('[data-hs-versao], #versaoApp').forEach(function (el) { el.textContent = ROTULO; });
+    document.querySelectorAll('[data-hs-versao], #versaoApp').forEach(function (el) { el.textContent = ROTULO; if (!el.dataset.hsDiag) { el.dataset.hsDiag = '1'; var t = null; el.addEventListener('pointerdown', function () { t = setTimeout(function () { var d = document.querySelector('[data-hs-diagnostico]'); if (d) d.style.display = d.style.display === 'none' ? '' : 'none'; }, 900); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { if (t) clearTimeout(t); }); }); } });
     document.querySelectorAll('a[href*=".html"]').forEach(function (a) {
       try { var u = new URL(a.getAttribute('href'), location.href); if (u.origin === location.origin) { u.searchParams.set('v', VERSAO); u.searchParams.delete('rev'); a.setAttribute('href', u.pathname.split('/').pop() + u.search); } } catch (e) {}
     });
@@ -22,7 +23,7 @@
     if (!el) {
       el = document.createElement('div');
       el.setAttribute('data-hs-diagnostico', '');
-      el.style.cssText = 'position:fixed;right:6px;bottom:6px;z-index:99999;font:10px monospace;color:#8aa;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px;pointer-events:none';
+      el.style.cssText = 'display:none;position:fixed;right:6px;bottom:6px;z-index:99999;font:10px monospace;color:#8aa;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px;pointer-events:none';
       document.body.appendChild(el);
     }
     var sw = (navigator.serviceWorker && navigator.serviceWorker.controller) ? navigator.serviceWorker.controller.scriptURL.split('/').pop() : 'sem SW';
